@@ -19,9 +19,11 @@
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        .star-hover:hover ~ svg { color: #9ca3af; }
-        .dark .star-hover:hover ~ svg { color: #4b5563; }
-        .star-hover:hover { color: #fbbf24; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.2s ease-out; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
@@ -37,10 +39,10 @@
                     <span class="font-bold text-xl tracking-tight hidden sm:inline text-gray-900 dark:text-white">Theater Databaser</span>
                 </div>
                 <div class="flex items-center space-x-1 sm:space-x-2">
-                    <button onclick="app.switchTab('rate')" id="nav-rate" class="px-3 py-2 rounded-md text-sm font-medium transition-colors bg-indigo-600 text-white shadow-inner">Rate</button>
-                    <button onclick="app.switchTab('browse')" id="nav-browse" class="px-3 py-2 rounded-md text-sm font-medium transition-colors text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white">Browse</button>
+                    <button type="button" onclick="app.switchTab('rate')" id="nav-rate" class="px-3 py-2 rounded-md text-sm font-medium transition-colors bg-indigo-600 text-white shadow-inner">Rate</button>
+                    <button type="button" onclick="app.switchTab('browse')" id="nav-browse" class="px-3 py-2 rounded-md text-sm font-medium transition-colors text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white">Browse</button>
                     <div class="w-px h-6 bg-gray-300 dark:bg-gray-700 mx-2"></div>
-                    <button onclick="app.toggleTheme()" class="p-2 rounded-md text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" title="Toggle Light/Dark Mode">
+                    <button type="button" onclick="app.toggleTheme()" class="p-2 rounded-md text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" title="Toggle Light/Dark Mode">
                         <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
                         <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
                     </button>
@@ -51,7 +53,7 @@
 
     <!-- Main Content Container -->
     <div class="max-w-4xl mx-auto w-full px-4 sm:px-6 mt-6 flex-1">
-        
+
         <div id="notification" class="hidden fixed top-20 left-1/2 transform -translate-x-1/2 z-50 px-4 py-3 rounded-lg shadow-lg text-sm font-semibold text-white transition-all duration-300"></div>
 
         <!-- RATE VIEW -->
@@ -63,30 +65,44 @@
                         <p class="text-xs text-gray-500 dark:text-gray-400">Record your theater experience globally</p>
                     </div>
                 </div>
-                
+
                 <form id="rating-form" class="p-6 space-y-5" onsubmit="app.submitRating(event)">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <!-- Cineplex -->
                         <div class="sm:col-span-2">
                             <label for="rate-cineplex" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Cineplex</label>
                             <div class="flex space-x-2">
-                                <select id="rate-cineplex" required onchange="app.updateTheaterDatalist()" class="flex-1 block w-full rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 border p-2.5 focus:border-indigo-500 focus:ring-indigo-500 text-sm shadow-sm transition-colors duration-200">
+                                <select id="rate-cineplex" required onchange="app.onRateCineplexChange()" class="flex-1 block w-full rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 border p-2.5 focus:border-indigo-500 focus:ring-indigo-500 text-sm shadow-sm transition-colors duration-200">
                                     <option value="" disabled selected>Loading...</option>
                                 </select>
-                                <button type="button" onclick="app.openModal('add-modal')" class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none transition-colors whitespace-nowrap">
+                                <button type="button" onclick="app.openAddCineplexModal()" class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none transition-colors whitespace-nowrap">
                                     + New
                                 </button>
                             </div>
                         </div>
 
-                        <div>
-                            <label for="theater-number" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Theater / Screen</label>
-                            <input type="text" id="theater-number" required list="theater-suggestions" placeholder="e.g. 12, IMAX" class="block w-full rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 border p-2.5 focus:border-indigo-500 focus:ring-indigo-500 text-sm shadow-sm transition-colors duration-200">
-                            <datalist id="theater-suggestions"></datalist>
+                        <!-- Theater / Screen -->
+                        <div class="sm:col-span-2">
+                            <label for="rate-theater" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Theater / Screen</label>
+                            <div class="flex space-x-2">
+                                <select id="rate-theater" required disabled class="flex-1 block w-full rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 border p-2.5 focus:border-indigo-500 focus:ring-indigo-500 text-sm shadow-sm disabled:opacity-50 transition-colors duration-200">
+                                    <option value="" disabled selected>Select a cineplex first...</option>
+                                </select>
+                                <button type="button" id="rate-add-theater-btn" disabled onclick="app.openAddTheaterModal('rate')" class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap">
+                                    + New
+                                </button>
+                            </div>
                         </div>
-                        
+
+                        <!-- Row & Seat -->
+                        <div>
+                            <label for="seat-row" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Row <span class="text-gray-400 dark:text-gray-500 font-normal">(Optional)</span></label>
+                            <input type="text" id="seat-row" placeholder="e.g. G" class="block w-full rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 border p-2.5 focus:border-indigo-500 focus:ring-indigo-500 text-sm shadow-sm transition-colors duration-200">
+                        </div>
+
                         <div>
                             <label for="seat-number" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Seat <span class="text-gray-400 dark:text-gray-500 font-normal">(Optional)</span></label>
-                            <input type="text" id="seat-number" placeholder="e.g. G14" class="block w-full rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 border p-2.5 focus:border-indigo-500 focus:ring-indigo-500 text-sm shadow-sm transition-colors duration-200">
+                            <input type="text" id="seat-number" placeholder="e.g. 14" class="block w-full rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 border p-2.5 focus:border-indigo-500 focus:ring-indigo-500 text-sm shadow-sm transition-colors duration-200">
                         </div>
                     </div>
 
@@ -95,14 +111,44 @@
                         <input type="text" id="author-name" required placeholder="Author" class="block w-full rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 border p-2.5 focus:border-indigo-500 focus:ring-indigo-500 text-sm shadow-sm transition-colors duration-200">
                     </div>
 
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Rating <span class="text-gray-400 dark:text-gray-500 font-normal">(Optional)</span></label>
-                        <div class="flex items-center space-x-1" id="star-selector"></div>
+                    <!-- Ratings: Overall, Screen, Sound -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
+                        <div class="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-3 border border-gray-200 dark:border-gray-800">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300">Overall Rating</label>
+                                <button type="button" id="clear-star-overall" onclick="app.setRating('overall', 0)" class="hidden text-[11px] font-medium text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">Clear</button>
+                            </div>
+                            <div class="flex items-center space-x-1" id="star-selector-overall"></div>
+                            <p class="text-[11px] text-gray-400 dark:text-gray-500 mt-1">Optional</p>
+                        </div>
+
+                        <div class="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-3 border border-gray-200 dark:border-gray-800">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300">Screen</label>
+                                <button type="button" id="clear-star-screen" onclick="app.setRating('screen', 0)" class="hidden text-[11px] font-medium text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">Clear</button>
+                            </div>
+                            <div class="flex items-center space-x-1" id="star-selector-screen"></div>
+                            <p class="text-[11px] text-gray-400 dark:text-gray-500 mt-1">Optional</p>
+                        </div>
+
+                        <div class="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-3 border border-gray-200 dark:border-gray-800">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300">Sound</label>
+                                <button type="button" id="clear-star-sound" onclick="app.setRating('sound', 0)" class="hidden text-[11px] font-medium text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">Clear</button>
+                            </div>
+                            <div class="flex items-center space-x-1" id="star-selector-sound"></div>
+                            <p class="text-[11px] text-gray-400 dark:text-gray-500 mt-1">Optional</p>
+                        </div>
                     </div>
 
                     <div>
                         <label for="review-text" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Review Details</label>
                         <textarea id="review-text" rows="3" required placeholder="Thoughts on projection, sound, seating..." class="block w-full rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 border p-2.5 focus:border-indigo-500 focus:ring-indigo-500 text-sm shadow-sm transition-colors duration-200"></textarea>
+                    </div>
+
+                    <div>
+                        <label for="movie-watched" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Movie Watched <span class="text-gray-400 dark:text-gray-500 font-normal">(Optional)</span></label>
+                        <input type="text" id="movie-watched" placeholder="e.g. Dune: Part Two" class="block w-full rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 border p-2.5 focus:border-indigo-500 focus:ring-indigo-500 text-sm shadow-sm transition-colors duration-200">
                     </div>
 
                     <div class="pt-2">
@@ -115,21 +161,27 @@
         </main>
 
         <!-- BROWSE VIEW -->
-        <main id="view-browse" class="hidden space-y-5">
+        <main id="view-browse" class="hidden space-y-5 animate-fade-in">
             <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-800 p-5 transition-colors duration-200">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div>
                         <label for="browse-cineplex" class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Cineplex</label>
                         <select id="browse-cineplex" onchange="app.onBrowseCineplexChange()" class="block w-full rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 border p-2 focus:border-indigo-500 focus:ring-indigo-500 text-sm shadow-sm transition-colors duration-200"></select>
                     </div>
                     <div>
                         <label for="browse-theater" class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Theater Screen</label>
-                        <select id="browse-theater" onchange="app.renderBrowseList()" disabled class="block w-full rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 border p-2 focus:border-indigo-500 focus:ring-indigo-500 text-sm shadow-sm disabled:opacity-40 transition-colors duration-200">
+                        <select id="browse-theater" onchange="app.onBrowseTheaterChange(false)" disabled class="block w-full rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 border p-2 focus:border-indigo-500 focus:ring-indigo-500 text-sm shadow-sm disabled:opacity-40 transition-colors duration-200">
                             <option value="all">All Theaters</option>
                         </select>
                     </div>
                     <div>
-                        <label for="browse-author" class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Filter by Author</label>
+                        <label for="browse-row" class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Row</label>
+                        <select id="browse-row" onchange="app.renderBrowseList()" disabled class="block w-full rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 border p-2 focus:border-indigo-500 focus:ring-indigo-500 text-sm shadow-sm disabled:opacity-40 transition-colors duration-200">
+                            <option value="all">All Rows</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="browse-author" class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Author</label>
                         <select id="browse-author" onchange="app.renderBrowseList()" class="block w-full rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 border p-2 focus:border-indigo-500 focus:ring-indigo-500 text-sm shadow-sm transition-colors duration-200">
                             <option value="all">All Authors</option>
                         </select>
@@ -144,14 +196,14 @@
     </div>
 
     <!-- ADD CINEPLEX MODAL -->
-    <div id="add-modal" class="fixed inset-0 z-50 hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div id="add-modal" class="fixed inset-0 z-50 hidden" aria-labelledby="add-cineplex-title" role="dialog" aria-modal="true">
         <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
             <div class="fixed inset-0 bg-gray-900/50 dark:bg-gray-950/80 transition-opacity backdrop-blur-sm" aria-hidden="true" onclick="app.closeModal('add-modal')"></div>
             <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
             <div class="inline-block align-bottom bg-white dark:bg-gray-900 rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-md sm:w-full border border-gray-200 dark:border-gray-700">
                 <form onsubmit="app.submitNewCineplex(event)">
                     <div class="px-6 pt-6 pb-4">
-                        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-1">New Cineplex</h3>
+                        <h3 id="add-cineplex-title" class="text-xl font-bold text-gray-900 dark:text-white mb-1">New Cineplex</h3>
                         <p class="text-sm text-gray-500 dark:text-gray-400 mb-5">Add a new location to the global database.</p>
                         <div class="space-y-4">
                             <div>
@@ -167,6 +219,96 @@
                     <div class="bg-gray-50 dark:bg-gray-800 px-6 py-4 sm:flex sm:flex-row-reverse border-t border-gray-200 dark:border-gray-700">
                         <button type="submit" class="w-full inline-flex justify-center rounded-lg border border-transparent shadow-sm px-4 py-2.5 bg-indigo-600 text-sm font-bold text-white hover:bg-indigo-500 focus:outline-none sm:ml-3 sm:w-auto transition-colors">Add Cineplex</button>
                         <button type="button" onclick="app.closeModal('add-modal')" class="mt-3 w-full inline-flex justify-center rounded-lg border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2.5 bg-white dark:bg-gray-700 text-sm font-bold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none transition-colors sm:mt-0 sm:ml-3 sm:w-auto">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- EDIT CINEPLEX MODAL -->
+    <div id="edit-cineplex-modal" class="fixed inset-0 z-50 hidden" aria-labelledby="edit-cineplex-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-gray-900/50 dark:bg-gray-950/80 transition-opacity backdrop-blur-sm" aria-hidden="true" onclick="app.closeModal('edit-cineplex-modal')"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div class="inline-block align-bottom bg-white dark:bg-gray-900 rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-md sm:w-full border border-gray-200 dark:border-gray-700">
+                <form onsubmit="app.submitEditCineplex(event)">
+                    <div class="px-6 pt-6 pb-4">
+                        <h3 id="edit-cineplex-title" class="text-xl font-bold text-gray-900 dark:text-white mb-4">Edit Cineplex</h3>
+                        <input type="hidden" id="edit-cineplex-id">
+                        <div class="space-y-4">
+                            <div>
+                                <label for="edit-cineplex-name" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Name</label>
+                                <input type="text" id="edit-cineplex-name" required class="block w-full rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 border p-2.5 focus:border-indigo-500 text-sm">
+                            </div>
+                            <div>
+                                <label for="edit-cineplex-address" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Address / Notes (Optional)</label>
+                                <input type="text" id="edit-cineplex-address" class="block w-full rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 border p-2.5 focus:border-indigo-500 text-sm">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 dark:bg-gray-800 px-6 py-4 sm:flex sm:flex-row-reverse border-t border-gray-200 dark:border-gray-700">
+                        <button type="submit" class="w-full inline-flex justify-center rounded-lg border border-transparent shadow-sm px-4 py-2.5 bg-indigo-600 text-sm font-bold text-white hover:bg-indigo-500 focus:outline-none sm:ml-3 sm:w-auto transition-colors">Save Changes</button>
+                        <button type="button" onclick="app.closeModal('edit-cineplex-modal')" class="mt-3 w-full inline-flex justify-center rounded-lg border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2.5 bg-white dark:bg-gray-700 text-sm font-bold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none transition-colors sm:mt-0 sm:ml-3 sm:w-auto">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD THEATER MODAL -->
+    <div id="add-theater-modal" class="fixed inset-0 z-[60] hidden" aria-labelledby="add-theater-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-gray-900/50 dark:bg-gray-950/80 transition-opacity backdrop-blur-sm" aria-hidden="true" onclick="app.closeModal('add-theater-modal')"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div class="inline-block align-bottom bg-white dark:bg-gray-900 rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-md sm:w-full border border-gray-200 dark:border-gray-700">
+                <form onsubmit="app.submitNewTheater(event)">
+                    <div class="px-6 pt-6 pb-4">
+                        <h3 id="add-theater-title" class="text-xl font-bold text-gray-900 dark:text-white mb-1">New Theater / Screen</h3>
+                        <p id="add-theater-subtitle" class="text-sm text-gray-500 dark:text-gray-400 mb-5">Add a screen number or name to this cineplex.</p>
+                        <div>
+                            <label for="new-theater-name" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Theater Name or Number</label>
+                            <input type="text" id="new-theater-name" required placeholder="e.g. 12, 1 IMAX, Kendle Kidd" class="block w-full rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 border p-2.5 focus:border-indigo-500 focus:ring-indigo-500 text-sm">
+                            <p class="text-xs text-gray-400 dark:text-gray-500 mt-1.5">Check the dropdown first so you don't accidentally add a duplicate.</p>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 dark:bg-gray-800 px-6 py-4 sm:flex sm:flex-row-reverse border-t border-gray-200 dark:border-gray-700">
+                        <button type="submit" class="w-full inline-flex justify-center rounded-lg border border-transparent shadow-sm px-4 py-2.5 bg-indigo-600 text-sm font-bold text-white hover:bg-indigo-500 focus:outline-none sm:ml-3 sm:w-auto transition-colors">Add Theater</button>
+                        <button type="button" onclick="app.closeModal('add-theater-modal')" class="mt-3 w-full inline-flex justify-center rounded-lg border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2.5 bg-white dark:bg-gray-700 text-sm font-bold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none transition-colors sm:mt-0 sm:ml-3 sm:w-auto">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- RENAME / MERGE THEATER MODAL -->
+    <div id="rename-theater-modal" class="fixed inset-0 z-50 hidden" aria-labelledby="rename-theater-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-gray-900/50 dark:bg-gray-950/80 transition-opacity backdrop-blur-sm" aria-hidden="true" onclick="app.closeModal('rename-theater-modal')"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div class="inline-block align-bottom bg-white dark:bg-gray-900 rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-md sm:w-full border border-gray-200 dark:border-gray-700">
+                <form onsubmit="app.submitRenameTheater(event)">
+                    <div class="px-6 pt-6 pb-4 space-y-4">
+                        <div>
+                            <h3 id="rename-theater-title" class="text-xl font-bold text-gray-900 dark:text-white mb-1">Rename or Merge Theater</h3>
+                            <p id="rename-theater-desc" class="text-sm text-gray-500 dark:text-gray-400"></p>
+                        </div>
+                        <input type="hidden" id="rename-cineplex-id">
+                        <input type="hidden" id="rename-old-theater">
+                        <div id="merge-existing-wrap" class="hidden">
+                            <label for="merge-existing-select" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Merge into an existing theater</label>
+                            <select id="merge-existing-select" onchange="app.onMergeSelectChange()" class="block w-full rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 border p-2.5 focus:border-indigo-500 text-sm">
+                                <option value="">— Or type a new name below —</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="rename-new-theater" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">New Theater Name</label>
+                            <input type="text" id="rename-new-theater" required class="block w-full rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 border p-2.5 focus:border-indigo-500 text-sm">
+                            <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">If this matches an existing theater name in this cineplex, all reviews will be merged into it.</p>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 dark:bg-gray-800 px-6 py-4 sm:flex sm:flex-row-reverse border-t border-gray-200 dark:border-gray-700">
+                        <button type="submit" class="w-full inline-flex justify-center rounded-lg border border-transparent shadow-sm px-4 py-2.5 bg-indigo-600 text-sm font-bold text-white hover:bg-indigo-500 focus:outline-none sm:ml-3 sm:w-auto transition-colors">Save Name</button>
+                        <button type="button" onclick="app.closeModal('rename-theater-modal')" class="mt-3 w-full inline-flex justify-center rounded-lg border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2.5 bg-white dark:bg-gray-700 text-sm font-bold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none transition-colors sm:mt-0 sm:ml-3 sm:w-auto">Cancel</button>
                     </div>
                 </form>
             </div>
@@ -199,35 +341,100 @@
         </div>
     </div>
 
+    <!-- CONFIRM DELETE MODAL -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden" aria-labelledby="confirm-title" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-gray-900/50 dark:bg-gray-950/80 transition-opacity backdrop-blur-sm" aria-hidden="true" onclick="app.cancelConfirm()"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div class="inline-block align-bottom bg-white dark:bg-gray-900 rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-sm sm:w-full border border-gray-200 dark:border-gray-700">
+                <div class="px-6 pt-6 pb-4">
+                    <h3 id="confirm-title" class="text-lg font-bold text-gray-900 dark:text-white mb-2 flex items-center">
+                        <svg class="w-5 h-5 text-red-500 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"></path></svg>
+                        Confirm Delete
+                    </h3>
+                    <p id="confirm-message" class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed"></p>
+                    <p class="text-xs text-red-500 dark:text-red-400 mt-3 font-medium">This action cannot be undone.</p>
+                </div>
+                <div class="bg-gray-50 dark:bg-gray-800 px-6 py-4 sm:flex sm:flex-row-reverse border-t border-gray-200 dark:border-gray-700">
+                    <button type="button" onclick="app.executeConfirmedDelete()" class="w-full inline-flex justify-center rounded-lg border border-transparent shadow-sm px-4 py-2 bg-red-600 text-sm font-bold text-white hover:bg-red-500 focus:outline-none sm:ml-3 sm:w-auto transition-colors">Delete</button>
+                    <button type="button" onclick="app.cancelConfirm()" class="mt-3 w-full inline-flex justify-center rounded-lg border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2 bg-white dark:bg-gray-700 text-sm font-bold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none transition-colors sm:mt-0 sm:ml-3 sm:w-auto">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- EDIT REVIEW MODAL -->
-    <div id="edit-modal" class="fixed inset-0 z-50 hidden" aria-labelledby="edit-title" role="dialog" aria-modal="true">
+    <div id="edit-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="edit-title" role="dialog" aria-modal="true">
         <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
             <div class="fixed inset-0 bg-gray-900/50 dark:bg-gray-950/80 transition-opacity backdrop-blur-sm" aria-hidden="true" onclick="app.closeModal('edit-modal')"></div>
             <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-            <div class="inline-block align-bottom bg-white dark:bg-gray-900 rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-md sm:w-full border border-gray-200 dark:border-gray-700">
+            <div class="inline-block align-bottom bg-white dark:bg-gray-900 rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-gray-200 dark:border-gray-700">
                 <form onsubmit="app.submitEdit(event)">
                     <div class="px-6 pt-6 pb-4 space-y-4">
-                        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-1">Edit Review</h3>
+                        <h3 id="edit-title" class="text-xl font-bold text-gray-900 dark:text-white mb-1">Edit Review</h3>
                         <input type="hidden" id="edit-review-id">
-                        
+
+                        <div>
+                            <label for="edit-cineplex" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Cineplex</label>
+                            <select id="edit-cineplex" required onchange="app.onEditCineplexChange()" class="block w-full rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 border p-2.5 focus:border-indigo-500 text-sm"></select>
+                        </div>
+
+                        <div>
+                            <label for="edit-theater" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Theater / Screen</label>
+                            <div class="flex space-x-2">
+                                <select id="edit-theater" required class="flex-1 block w-full rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 border p-2.5 focus:border-indigo-500 text-sm"></select>
+                                <button type="button" onclick="app.openAddTheaterModal('edit')" class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors whitespace-nowrap">+ New</button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label for="edit-row" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Row <span class="text-gray-400 font-normal">(Optional)</span></label>
+                                <input type="text" id="edit-row" placeholder="e.g. G" class="block w-full rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 border p-2.5 focus:border-indigo-500 text-sm">
+                            </div>
+                            <div>
+                                <label for="edit-seat" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Seat <span class="text-gray-400 font-normal">(Optional)</span></label>
+                                <input type="text" id="edit-seat" placeholder="e.g. 14" class="block w-full rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 border p-2.5 focus:border-indigo-500 text-sm">
+                            </div>
+                        </div>
+
                         <div>
                             <label for="edit-author" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Author Name</label>
-                            <input type="text" id="edit-author" required class="block w-full rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 border p-2.5 focus:border-indigo-500 text-sm">
+                            <input type="text" id="edit-author" required class="block w-full rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 border p-2.5 focus:border-indigo-500 text-sm">
                         </div>
 
-                        <div>
-                            <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Rating</label>
-                            <div class="flex items-center space-x-1" id="edit-star-selector"></div>
-                        </div>
-
-                        <div>
-                            <label for="edit-seat" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Seat Number (Optional)</label>
-                            <input type="text" id="edit-seat" class="block w-full rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 border p-2.5 focus:border-indigo-500 text-sm">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-2.5 border border-gray-200 dark:border-gray-800">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300">Overall</label>
+                                    <button type="button" id="clear-edit-overall" onclick="app.setEditRating('overall', 0)" class="hidden text-[10px] font-medium text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">Clear</button>
+                                </div>
+                                <div class="flex items-center space-x-0.5" id="edit-star-overall"></div>
+                            </div>
+                            <div class="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-2.5 border border-gray-200 dark:border-gray-800">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300">Screen</label>
+                                    <button type="button" id="clear-edit-screen" onclick="app.setEditRating('screen', 0)" class="hidden text-[10px] font-medium text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">Clear</button>
+                                </div>
+                                <div class="flex items-center space-x-0.5" id="edit-star-screen"></div>
+                            </div>
+                            <div class="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-2.5 border border-gray-200 dark:border-gray-800">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300">Sound</label>
+                                    <button type="button" id="clear-edit-sound" onclick="app.setEditRating('sound', 0)" class="hidden text-[10px] font-medium text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">Clear</button>
+                                </div>
+                                <div class="flex items-center space-x-0.5" id="edit-star-sound"></div>
+                            </div>
                         </div>
 
                         <div>
                             <label for="edit-text" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Review Text</label>
-                            <textarea id="edit-text" rows="3" required class="block w-full rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 border p-2.5 focus:border-indigo-500 text-sm"></textarea>
+                            <textarea id="edit-text" rows="3" required class="block w-full rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 border p-2.5 focus:border-indigo-500 text-sm"></textarea>
+                        </div>
+
+                        <div>
+                            <label for="edit-movie" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Movie Watched <span class="text-gray-400 font-normal">(Optional)</span></label>
+                            <input type="text" id="edit-movie" placeholder="e.g. Dune: Part Two" class="block w-full rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 border p-2.5 focus:border-indigo-500 text-sm">
                         </div>
                     </div>
                     <div class="bg-gray-50 dark:bg-gray-800 px-6 py-4 sm:flex sm:flex-row-reverse border-t border-gray-200 dark:border-gray-700">
@@ -242,25 +449,93 @@
     <!-- Firebase SDKs & Application Logic -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getFirestore, collection, addDoc, getDocs, updateDoc, deleteDoc, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-
-        // Import your local configuration
+        import {
+            getFirestore,
+            collection,
+            updateDoc,
+            deleteDoc,
+            doc,
+            setDoc,
+            onSnapshot,
+            writeBatch,
+            arrayUnion
+        } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
         import { firebaseConfig } from './firebase-config.js';
-      
+
         const firebaseApp = initializeApp(firebaseConfig);
         const db = getFirestore(firebaseApp);
+
+        const STAR_PATH = "M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z";
 
         window.app = {
             data: { cineplexes: [], reviews: [] },
             state: {
                 currentTab: 'rate',
-                selectedRating: 0,
-                editRating: 0,
+                ratings: { overall: 0, screen: 0, sound: 0 },
+                editRatings: { overall: 0, screen: 0, sound: 0 },
                 pendingAction: null,
+                pendingConfirm: null,
+                addTheaterTarget: 'rate',
+                pendingSelectCineplexId: null,
+                pendingSelectTheater: null,
+                pendingBrowseTheater: null,
                 isDark: true
             },
 
-            async init() {
+            escapeHtml(str) {
+                return String(str ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            },
+
+            normalizeKey(str) {
+                return String(str ?? '').trim().toLowerCase();
+            },
+
+            formatTheaterLabel(name) {
+                const trimmed = String(name ?? '').trim();
+                return /^\d+$/.test(trimmed) ? `Screen ${trimmed}` : trimmed;
+            },
+
+            getTheatersForCineplex(cineplexId) {
+                if (!cineplexId || cineplexId === 'all') return [];
+                const cineplex = this.data.cineplexes.find(c => c.id === cineplexId);
+                const saved = Array.isArray(cineplex?.theaters) ? cineplex.theaters : [];
+                const fromReviews = this.data.reviews
+                    .filter(r => r.cineplexId === cineplexId && r.theaterNumber)
+                    .map(r => r.theaterNumber.trim());
+                return [...new Set([...saved.map(t => String(t).trim()).filter(Boolean), ...fromReviews])]
+                    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+            },
+
+            getRowsForTheater(cineplexId, theaterNumber) {
+                const map = new Map();
+                this.data.reviews
+                    .filter(r => r.cineplexId === cineplexId && r.theaterNumber === theaterNumber && r.row && r.row.trim())
+                    .forEach(r => {
+                        const trimmed = r.row.trim();
+                        const key = this.normalizeKey(trimmed);
+                        if (!map.has(key)) map.set(key, trimmed);
+                    });
+                return [...map.entries()]
+                    .map(([key, label]) => ({ key, label }))
+                    .sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true, sensitivity: 'base' }));
+            },
+
+            async commitInBatches(operations) {
+                const CHUNK_SIZE = 400;
+                for (let i = 0; i < operations.length; i += CHUNK_SIZE) {
+                    const batch = writeBatch(db);
+                    const chunk = operations.slice(i, i + CHUNK_SIZE);
+                    chunk.forEach(op => op(batch));
+                    await batch.commit();
+                }
+            },
+
+            init() {
                 if (localStorage.theme === 'light' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: light)').matches)) {
                     document.documentElement.classList.remove('dark');
                     this.state.isDark = false;
@@ -269,9 +544,47 @@
                 const lastAuthor = localStorage.getItem('theaterTrackerAuthor');
                 if (lastAuthor) document.getElementById('author-name').value = lastAuthor;
 
-                this.renderStarSelector('star-selector', 0, 'app.setRating');
+                this.renderAllStarSelectors();
                 this.switchTab('rate');
-                
+
+                // Delegated click listener for Browse actions (avoids inline onclick string interpolation)
+                document.getElementById('browse-content').addEventListener('click', (e) => {
+                    const btn = e.target.closest('[data-action]');
+                    if (!btn) return;
+                    const { action, target, id1, id2, value } = btn.dataset;
+                    if (action === 'filter-theater') {
+                        document.getElementById('browse-theater').value = value;
+                        this.onBrowseTheaterChange(false);
+                    } else if (action === 'filter-row') {
+                        document.getElementById('browse-row').value = value;
+                        this.renderBrowseList();
+                    } else {
+                        this.requestProtectedAction(action, target, id1, id2);
+                    }
+                });
+
+                // Escape closes top-most open modal
+                document.addEventListener('keydown', (e) => {
+                    if (e.key !== 'Escape') return;
+                    const modalIds = [
+                        'add-theater-modal',
+                        'confirm-modal',
+                        'auth-modal',
+                        'edit-modal',
+                        'rename-theater-modal',
+                        'edit-cineplex-modal',
+                        'add-modal'
+                    ];
+                    for (const id of modalIds) {
+                        const el = document.getElementById(id);
+                        if (el && !el.classList.contains('hidden')) {
+                            if (id === 'confirm-modal') this.cancelConfirm();
+                            else this.closeModal(id);
+                            break;
+                        }
+                    }
+                });
+
                 this.startListeners();
             },
 
@@ -293,127 +606,223 @@
                 const reviewsRef = collection(db, 'reviews');
 
                 onSnapshot(cineplexRef, (snapshot) => {
-                    this.data.cineplexes = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                    this.data.cineplexes = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                     this.populateCineplexDropdowns();
-                    if(this.state.currentTab === 'rate') this.updateTheaterDatalist();
-                    if(this.state.currentTab === 'browse') this.onBrowseCineplexChange();
+                    this.onRateCineplexChange();
+                    if (this.state.currentTab === 'browse') this.onBrowseCineplexChange();
                 }, (error) => console.error("Error fetching cineplexes:", error));
 
                 onSnapshot(reviewsRef, (snapshot) => {
-                    this.data.reviews = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                    this.data.reviews = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                     this.data.reviews.sort((a, b) => new Date(b.date) - new Date(a.date));
                     this.populateAuthorDropdown();
-                    if(this.state.currentTab === 'rate') this.updateTheaterDatalist();
-                    if(this.state.currentTab === 'browse') this.renderBrowseList();
+                    this.onRateCineplexChange();
+                    if (this.state.currentTab === 'browse') this.onBrowseCineplexChange();
                 }, (error) => console.error("Error fetching reviews:", error));
             },
 
             switchTab(tab) {
                 this.state.currentTab = tab;
-                document.getElementById('nav-rate').className = tab === 'rate' 
-                    ? 'px-3 py-2 rounded-md text-sm font-medium transition-colors bg-indigo-600 text-white shadow-inner'
-                    : 'px-3 py-2 rounded-md text-sm font-medium transition-colors text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white cursor-pointer';
-                
-                document.getElementById('nav-browse').className = tab === 'browse' 
-                    ? 'px-3 py-2 rounded-md text-sm font-medium transition-colors bg-indigo-600 text-white shadow-inner'
-                    : 'px-3 py-2 rounded-md text-sm font-medium transition-colors text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white cursor-pointer';
+                const activeCls = 'px-3 py-2 rounded-md text-sm font-medium transition-colors bg-indigo-600 text-white shadow-inner';
+                const inactiveCls = 'px-3 py-2 rounded-md text-sm font-medium transition-colors text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white cursor-pointer';
+
+                document.getElementById('nav-rate').className = tab === 'rate' ? activeCls : inactiveCls;
+                document.getElementById('nav-browse').className = tab === 'browse' ? activeCls : inactiveCls;
 
                 document.getElementById('view-rate').classList.toggle('hidden', tab !== 'rate');
                 document.getElementById('view-browse').classList.toggle('hidden', tab !== 'browse');
 
-                if (tab === 'rate') this.updateTheaterDatalist();
+                if (tab === 'rate') this.onRateCineplexChange();
                 else if (tab === 'browse') this.onBrowseCineplexChange();
             },
 
             populateCineplexDropdowns() {
                 const rateSelect = document.getElementById('rate-cineplex');
                 const browseSelect = document.getElementById('browse-cineplex');
-                let optionsHtml = '<option value="" disabled selected>Select a Cineplex...</option>';
-                let browseOptionsHtml = '<option value="all">All Cineplexes</option>';
-                const sorted = [...this.data.cineplexes].sort((a,b) => a.name.localeCompare(b.name));
+                const sorted = [...this.data.cineplexes].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+
+                let rateHtml = '<option value="" disabled selected>Select a Cineplex...</option>';
+                let browseHtml = '<option value="all">All Cineplexes</option>';
                 sorted.forEach(c => {
-                    const opt = `<option value="${c.id}">${c.name}</option>`;
-                    optionsHtml += opt; browseOptionsHtml += opt;
+                    const opt = `<option value="${this.escapeHtml(c.id)}">${this.escapeHtml(c.name)}</option>`;
+                    rateHtml += opt;
+                    browseHtml += opt;
                 });
-                
-                const currentRateVal = rateSelect.value;
-                const currentBrowseVal = browseSelect.value;
-                
-                rateSelect.innerHTML = optionsHtml; 
-                browseSelect.innerHTML = browseOptionsHtml;
-                
-                if (currentRateVal && sorted.some(c => c.id === currentRateVal)) rateSelect.value = currentRateVal;
-                if (currentBrowseVal && (currentBrowseVal === 'all' || sorted.some(c => c.id === currentBrowseVal))) browseSelect.value = currentBrowseVal;
+
+                const prevRate = this.state.pendingSelectCineplexId || rateSelect.value;
+                const prevBrowse = browseSelect.value;
+
+                rateSelect.innerHTML = rateHtml;
+                browseSelect.innerHTML = browseHtml;
+
+                if (prevRate && sorted.some(c => c.id === prevRate)) {
+                    rateSelect.value = prevRate;
+                    if (this.state.pendingSelectCineplexId === prevRate) {
+                        this.state.pendingSelectCineplexId = null;
+                    }
+                }
+                if (prevBrowse && (prevBrowse === 'all' || sorted.some(c => c.id === prevBrowse))) {
+                    browseSelect.value = prevBrowse;
+                }
             },
 
             populateAuthorDropdown() {
                 const select = document.getElementById('browse-author');
                 if (!select) return;
                 const currentVal = select.value;
-                const authors = [...new Set(this.data.reviews.map(r => r.author).filter(Boolean))].sort(
-                    (a, b) => a.toLowerCase().localeCompare(b.toLowerCase())
-                );
+                const authors = [...new Set(this.data.reviews.map(r => r.author).filter(Boolean))]
+                    .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
                 let html = '<option value="all">All Authors</option>';
-                authors.forEach(a => html += `<option value="${a}">${a}</option>`);
+                authors.forEach(a => {
+                    html += `<option value="${this.escapeHtml(a)}">${this.escapeHtml(a)}</option>`;
+                });
                 select.innerHTML = html;
                 if (authors.includes(currentVal)) select.value = currentVal;
             },
 
-            updateTheaterDatalist() {
+            onRateCineplexChange() {
                 const cineplexId = document.getElementById('rate-cineplex').value;
-                const datalist = document.getElementById('theater-suggestions');
-                if (!cineplexId || cineplexId === "Loading...") { datalist.innerHTML = ''; return; }
-                const theaters = [...new Set(this.data.reviews.filter(r => r.cineplexId === cineplexId).map(r => r.theaterNumber))];
-                datalist.innerHTML = theaters.map(t => `<option value="${t}">`).join('');
-            },
+                const theaterSelect = document.getElementById('rate-theater');
+                const addBtn = document.getElementById('rate-add-theater-btn');
 
-            renderStarSelector(containerId, currentRating, clickAction) {
-                const container = document.getElementById(containerId);
-                let html = '';
-                for (let i = 1; i <= 5; i++) {
-                    const isFilled = i <= currentRating;
-                    const colorClass = isFilled ? 'text-amber-400' : 'text-gray-400 dark:text-gray-600 hover:text-amber-200';
-                    const fillAttr = isFilled ? 'currentColor' : 'none';
-                    html += `<svg onclick="${clickAction}(${i})" class="w-9 h-9 cursor-pointer transition-colors duration-150 ${colorClass}" fill="${fillAttr}" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg>`;
+                if (!cineplexId) {
+                    theaterSelect.innerHTML = '<option value="" disabled selected>Select a cineplex first...</option>';
+                    theaterSelect.disabled = true;
+                    addBtn.disabled = true;
+                    return;
                 }
-                container.innerHTML = html;
+
+                const theaters = this.getTheatersForCineplex(cineplexId);
+                const prevVal = (this.state.pendingSelectTheater && this.state.addTheaterTarget === 'rate')
+                    ? this.state.pendingSelectTheater
+                    : theaterSelect.value;
+
+                if (theaters.length === 0) {
+                    theaterSelect.innerHTML = '<option value="" disabled selected>No theaters yet — click + New</option>';
+                } else {
+                    let html = '<option value="" disabled selected>Select a Theater / Screen...</option>';
+                    theaters.forEach(t => {
+                        html += `<option value="${this.escapeHtml(t)}">${this.escapeHtml(this.formatTheaterLabel(t))}</option>`;
+                    });
+                    theaterSelect.innerHTML = html;
+                }
+
+                if (prevVal && theaters.includes(prevVal)) {
+                    theaterSelect.value = prevVal;
+                    if (this.state.pendingSelectTheater === prevVal && this.state.addTheaterTarget === 'rate') {
+                        this.state.pendingSelectTheater = null;
+                    }
+                }
+                theaterSelect.disabled = false;
+                addBtn.disabled = false;
             },
 
-            setRating(val) {
-                this.state.selectedRating = val;
-                this.renderStarSelector('star-selector', val, 'app.setRating');
+            renderAllStarSelectors() {
+                this.renderStarSelector('star-selector-overall', this.state.ratings.overall, 'overall', 'rate', 'w-7 h-7');
+                this.renderStarSelector('star-selector-screen', this.state.ratings.screen, 'screen', 'rate', 'w-7 h-7');
+                this.renderStarSelector('star-selector-sound', this.state.ratings.sound, 'sound', 'rate', 'w-7 h-7');
             },
 
-            setEditRating(val) {
-                this.state.editRating = val;
-                this.renderStarSelector('edit-star-selector', val, 'app.setEditRating');
+            renderStarSelector(containerId, currentRating, field, mode, sizeClass = 'w-7 h-7') {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+
+                const clearBtnId = mode === 'rate' ? `clear-star-${field}` : `clear-edit-${field}`;
+                const clearBtn = document.getElementById(clearBtnId);
+                if (clearBtn) clearBtn.classList.toggle('hidden', currentRating === 0);
+
+                container.innerHTML = '';
+                const stars = [];
+
+                const paint = (value) => {
+                    stars.forEach((svg, idx) => {
+                        const filled = idx + 1 <= value;
+                        svg.setAttribute('fill', filled ? 'currentColor' : 'none');
+                        svg.classList.toggle('text-amber-400', filled);
+                        svg.classList.toggle('text-gray-400', !filled);
+                        svg.classList.toggle('dark:text-gray-600', !filled);
+                    });
+                };
+
+                for (let i = 1; i <= 5; i++) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.setAttribute('aria-label', `${i} star${i > 1 ? 's' : ''}`);
+                    btn.className = 'focus:outline-none transition-transform hover:scale-110';
+
+                    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                    svg.setAttribute('viewBox', '0 0 24 24');
+                    svg.setAttribute('stroke', 'currentColor');
+                    svg.setAttribute('class', `${sizeClass} cursor-pointer transition-colors duration-150`);
+                    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    path.setAttribute('stroke-linecap', 'round');
+                    path.setAttribute('stroke-linejoin', 'round');
+                    path.setAttribute('stroke-width', '2');
+                    path.setAttribute('d', STAR_PATH);
+                    svg.appendChild(path);
+                    btn.appendChild(svg);
+
+                    btn.addEventListener('mouseenter', () => paint(i));
+                    btn.addEventListener('click', () => {
+                        if (mode === 'rate') this.setRating(field, i);
+                        else this.setEditRating(field, i);
+                    });
+
+                    stars.push(svg);
+                    container.appendChild(btn);
+                }
+
+                container.onmouseleave = () => paint(currentRating);
+                paint(currentRating);
+            },
+
+            setRating(field, val) {
+                this.state.ratings[field] = val;
+                this.renderStarSelector(`star-selector-${field}`, val, field, 'rate', 'w-7 h-7');
+            },
+
+            setEditRating(field, val) {
+                this.state.editRatings[field] = val;
+                this.renderStarSelector(`edit-star-${field}`, val, field, 'edit', 'w-6 h-6');
             },
 
             async submitRating(e) {
                 e.preventDefault();
-                
+
                 const cineplexId = document.getElementById('rate-cineplex').value;
+                const theaterNumber = document.getElementById('rate-theater').value.trim();
                 const authorName = document.getElementById('author-name').value.trim();
-                
+
+                if (!cineplexId || !theaterNumber) {
+                    this.showNotification('Please select a cineplex and theater.', 'error');
+                    return;
+                }
+
                 const newReview = {
                     cineplexId,
-                    theaterNumber: document.getElementById('theater-number').value.trim(),
-                    author: authorName,
+                    theaterNumber,
+                    row: document.getElementById('seat-row').value.trim(),
                     seat: document.getElementById('seat-number').value.trim(),
-                    rating: this.state.selectedRating,
+                    author: authorName,
+                    rating: this.state.ratings.overall,
+                    screenRating: this.state.ratings.screen,
+                    soundRating: this.state.ratings.sound,
                     text: document.getElementById('review-text').value.trim(),
+                    movie: document.getElementById('movie-watched').value.trim(),
                     date: new Date().toISOString()
                 };
 
                 try {
                     const docRef = doc(collection(db, 'reviews'));
                     await setDoc(docRef, newReview);
-                    
+
                     localStorage.setItem('theaterTrackerAuthor', authorName);
-                    document.getElementById('theater-number').value = '';
+                    document.getElementById('seat-row').value = '';
                     document.getElementById('seat-number').value = '';
                     document.getElementById('review-text').value = '';
-                    this.setRating(0);
+                    document.getElementById('movie-watched').value = '';
+                    this.state.ratings = { overall: 0, screen: 0, sound: 0 };
+                    this.renderAllStarSelectors();
                     this.showNotification('Rating saved globally!', 'success');
                 } catch (error) {
                     console.error("Error adding review:", error);
@@ -421,21 +830,44 @@
                 }
             },
 
+            openAddCineplexModal() {
+                document.getElementById('new-cineplex-name').value = '';
+                document.getElementById('new-cineplex-address').value = '';
+                this.openModal('add-modal');
+                setTimeout(() => document.getElementById('new-cineplex-name').focus(), 50);
+            },
+
             async submitNewCineplex(e) {
                 e.preventDefault();
-                
-                const newCineplex = {
-                    name: document.getElementById('new-cineplex-name').value.trim(),
-                    address: document.getElementById('new-cineplex-address').value.trim()
-                };
+                const name = document.getElementById('new-cineplex-name').value.trim();
+                const address = document.getElementById('new-cineplex-address').value.trim();
+
+                const existing = this.data.cineplexes.find(c => this.normalizeKey(c.name) === this.normalizeKey(name));
+                if (existing) {
+                    document.getElementById('rate-cineplex').value = existing.id;
+                    this.onRateCineplexChange();
+                    this.closeModal('add-modal');
+                    this.showNotification(`"${existing.name}" already exists — selected it!`, 'success');
+                    return;
+                }
+
+                const newCineplex = { name, address, theaters: [] };
 
                 try {
                     const docRef = doc(collection(db, 'cineplexes'));
                     await setDoc(docRef, newCineplex);
-                    
+
+                    // Update local state immediately so there is no race condition selecting it
+                    if (!this.data.cineplexes.some(c => c.id === docRef.id)) {
+                        this.data.cineplexes.push({ id: docRef.id, ...newCineplex });
+                    }
+                    this.state.pendingSelectCineplexId = docRef.id;
+                    this.populateCineplexDropdowns();
+                    document.getElementById('rate-cineplex').value = docRef.id;
+                    this.onRateCineplexChange();
+
                     this.closeModal('add-modal');
                     e.target.reset();
-                    setTimeout(() => { document.getElementById('rate-cineplex').value = docRef.id; }, 500);
                     this.showNotification('Cineplex added to database!', 'success');
                 } catch (error) {
                     console.error("Error adding cineplex:", error);
@@ -443,132 +875,351 @@
                 }
             },
 
+            openAddTheaterModal(target = 'rate') {
+                const cineplexId = target === 'edit'
+                    ? document.getElementById('edit-cineplex').value
+                    : document.getElementById('rate-cineplex').value;
+
+                if (!cineplexId) {
+                    this.showNotification('Select a cineplex first.', 'error');
+                    return;
+                }
+
+                this.state.addTheaterTarget = target;
+                const cineplex = this.data.cineplexes.find(c => c.id === cineplexId);
+                document.getElementById('add-theater-subtitle').textContent = cineplex
+                    ? `Add a screen number or name to ${cineplex.name}.`
+                    : 'Add a screen number or name to this cineplex.';
+                document.getElementById('new-theater-name').value = '';
+                this.openModal('add-theater-modal');
+                setTimeout(() => document.getElementById('new-theater-name').focus(), 50);
+            },
+
+            async submitNewTheater(e) {
+                e.preventDefault();
+                const target = this.state.addTheaterTarget || 'rate';
+                const cineplexId = target === 'edit'
+                    ? document.getElementById('edit-cineplex').value
+                    : document.getElementById('rate-cineplex').value;
+                const theaterName = document.getElementById('new-theater-name').value.trim();
+
+                if (!cineplexId || !theaterName) return;
+
+                const existingTheaters = this.getTheatersForCineplex(cineplexId);
+                const duplicate = existingTheaters.find(t => this.normalizeKey(t) === this.normalizeKey(theaterName));
+                if (duplicate) {
+                    this.closeModal('add-theater-modal');
+                    if (target === 'edit') {
+                        document.getElementById('edit-theater').value = duplicate;
+                    } else {
+                        document.getElementById('rate-theater').value = duplicate;
+                    }
+                    this.showNotification(`"${duplicate}" already exists — selected it!`, 'success');
+                    return;
+                }
+
+                try {
+                    await updateDoc(doc(db, 'cineplexes', cineplexId), {
+                        theaters: arrayUnion(theaterName)
+                    });
+
+                    // Optimistically update local state so dropdown updates immediately
+                    const cineplex = this.data.cineplexes.find(c => c.id === cineplexId);
+                    if (cineplex) {
+                        cineplex.theaters = Array.isArray(cineplex.theaters) ? [...cineplex.theaters, theaterName] : [theaterName];
+                    }
+
+                    if (target === 'edit') {
+                        this.populateEditTheaterDropdown(cineplexId, theaterName);
+                    } else {
+                        this.state.pendingSelectTheater = theaterName;
+                        this.onRateCineplexChange();
+                        document.getElementById('rate-theater').value = theaterName;
+                    }
+
+                    this.closeModal('add-theater-modal');
+                    e.target.reset();
+                    this.showNotification('Theater added!', 'success');
+                } catch (error) {
+                    console.error("Error adding theater:", error);
+                    this.showNotification('Failed to add theater', 'error');
+                }
+            },
+
             onBrowseCineplexChange() {
                 const cineplexId = document.getElementById('browse-cineplex').value;
                 const theaterSelect = document.getElementById('browse-theater');
-                
+
                 if (!cineplexId || cineplexId === 'all') {
                     theaterSelect.innerHTML = '<option value="all">All Theaters</option>';
                     theaterSelect.disabled = true;
                 } else {
-                    const theaters = [...new Set(this.data.reviews.filter(r => r.cineplexId === cineplexId).map(r => r.theaterNumber))]
-                        .sort((a, b) => a.localeCompare(b, undefined, {numeric: true}));
-                    
+                    const theaters = this.getTheatersForCineplex(cineplexId);
+                    const prevVal = this.state.pendingBrowseTheater ?? theaterSelect.value;
+
                     let options = '<option value="all">All Theaters</option>';
-                    theaters.forEach(t => options += `<option value="${t}">Screen ${t}</option>`);
-                    
-                    const currentVal = theaterSelect.value;
+                    theaters.forEach(t => {
+                        options += `<option value="${this.escapeHtml(t)}">${this.escapeHtml(this.formatTheaterLabel(t))}</option>`;
+                    });
                     theaterSelect.innerHTML = options;
-                    if (theaters.includes(currentVal)) theaterSelect.value = currentVal;
+
+                    if (prevVal && theaters.includes(prevVal)) {
+                        theaterSelect.value = prevVal;
+                    } else {
+                        theaterSelect.value = 'all';
+                    }
+                    if (this.state.pendingBrowseTheater !== null) {
+                        this.state.pendingBrowseTheater = null;
+                    }
                     theaterSelect.disabled = false;
                 }
+
+                this.onBrowseTheaterChange(true);
+            },
+
+            onBrowseTheaterChange(preserveRow = false) {
+                const cineplexId = document.getElementById('browse-cineplex').value;
+                const theaterNumber = document.getElementById('browse-theater').value;
+                const rowSelect = document.getElementById('browse-row');
+
+                if (!cineplexId || cineplexId === 'all' || !theaterNumber || theaterNumber === 'all') {
+                    rowSelect.innerHTML = '<option value="all">All Rows</option>';
+                    rowSelect.disabled = true;
+                } else {
+                    const rows = this.getRowsForTheater(cineplexId, theaterNumber);
+                    const prevVal = preserveRow ? rowSelect.value : 'all';
+                    let options = '<option value="all">All Rows</option>';
+                    rows.forEach(r => {
+                        options += `<option value="${this.escapeHtml(r.key)}">Row ${this.escapeHtml(r.label)}</option>`;
+                    });
+                    rowSelect.innerHTML = options;
+                    if (preserveRow && rows.some(r => r.key === prevVal)) rowSelect.value = prevVal;
+                    else rowSelect.value = 'all';
+                    rowSelect.disabled = rows.length === 0;
+                }
+
                 this.renderBrowseList();
+            },
+
+            computeCategoryStats(reviews) {
+                const calc = (field) => {
+                    const valid = reviews.filter(r => Number(r[field]) > 0);
+                    if (!valid.length) return { avg: 'N/A', count: 0 };
+                    const sum = valid.reduce((acc, r) => acc + Number(r[field]), 0);
+                    return { avg: (sum / valid.length).toFixed(1), count: valid.length };
+                };
+                return {
+                    overall: calc('rating'),
+                    screen: calc('screenRating'),
+                    sound: calc('soundRating'),
+                    totalReviews: reviews.length
+                };
+            },
+
+            renderAvgPill(label, stat) {
+                if (stat.avg === 'N/A') {
+                    return `
+                        <div class="bg-gray-50 dark:bg-gray-800/60 rounded-lg px-3 py-2 border border-gray-200 dark:border-gray-700/70 text-center">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">${this.escapeHtml(label)}</div>
+                            <div class="text-sm font-semibold text-gray-400 dark:text-gray-500 mt-0.5">N/A</div>
+                        </div>`;
+                }
+                return `
+                    <div class="bg-gray-50 dark:bg-gray-800/60 rounded-lg px-3 py-2 border border-gray-200 dark:border-gray-700/70 text-center">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">${this.escapeHtml(label)}</div>
+                        <div class="flex items-center justify-center space-x-1 mt-0.5">
+                            <span class="text-base font-bold text-gray-900 dark:text-gray-100">${stat.avg}</span>
+                            <svg class="w-3.5 h-3.5 text-amber-400" fill="currentColor" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${STAR_PATH}"></path></svg>
+                        </div>
+                        <div class="text-[10px] text-gray-400 dark:text-gray-500">(${stat.count})</div>
+                    </div>`;
+            },
+
+            renderInlineAvgBadge(label, stat) {
+                if (stat.avg === 'N/A') return `<span class="text-gray-400 dark:text-gray-600">${this.escapeHtml(label)}: —</span>`;
+                return `<span class="text-gray-700 dark:text-gray-300 font-medium">${this.escapeHtml(label)}: <span class="font-bold text-gray-900 dark:text-white">${stat.avg}</span><span class="text-amber-400 ml-0.5">★</span></span>`;
             },
 
             renderBrowseList() {
                 const container = document.getElementById('browse-content');
                 const cineplexId = document.getElementById('browse-cineplex').value;
                 const theaterNumber = document.getElementById('browse-theater').value;
+                const rowKey = document.getElementById('browse-row').value;
                 const authorFilter = document.getElementById('browse-author').value;
 
                 let reviews = this.data.reviews;
-                
                 if (cineplexId !== 'all') reviews = reviews.filter(r => r.cineplexId === cineplexId);
                 if (theaterNumber !== 'all') reviews = reviews.filter(r => r.theaterNumber === theaterNumber);
+                if (rowKey !== 'all') reviews = reviews.filter(r => this.normalizeKey(r.row) === rowKey);
                 if (authorFilter !== 'all') reviews = reviews.filter(r => r.author === authorFilter);
 
-                if (reviews.length === 0) {
-                    container.innerHTML = `<div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-10 text-center text-gray-500">No ratings found for these filters.</div>`;
-                    return;
-                }
-
                 let html = '';
+
+                // Summary / Management Cards
                 if (cineplexId !== 'all' && authorFilter === 'all') {
                     const cineplex = this.data.cineplexes.find(c => c.id === cineplexId);
+                    const cNameEsc = this.escapeHtml(cineplex?.name || 'Cineplex');
+                    const cIdEsc = this.escapeHtml(cineplexId);
+
                     if (theaterNumber === 'all') {
-                        const theaterStats = this.getTheaterStats(reviews);
+                        const allTheaters = this.getTheatersForCineplex(cineplexId);
+                        const theaterRows = allTheaters.map(t => {
+                            const tReviews = reviews.filter(r => r.theaterNumber === t);
+                            return { theater: t, stats: this.computeCategoryStats(tReviews) };
+                        });
+
                         html += `
-                        <div class="bg-white dark:bg-gray-900 rounded-xl shadow-md border border-gray-200 dark:border-gray-800 overflow-hidden mb-6">
-                            <div class="bg-gray-50 dark:bg-gray-800/50 px-5 py-3 border-b border-gray-200 dark:border-gray-800 flex justify-between items-center">
-                                <div><h3 class="font-bold text-gray-900 dark:text-gray-100">${cineplex?.name} Averages</h3></div>
-                                <button onclick="app.requestProtectedAction('delete', 'cineplex', '${cineplexId}')" class="text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300 text-xs font-bold px-2 py-1 bg-red-100 dark:bg-red-900/30 rounded transition-colors">Delete Cineplex</button>
+                        <div class="bg-white dark:bg-gray-900 rounded-xl shadow-md border border-gray-200 dark:border-gray-800 overflow-hidden">
+                            <div class="bg-gray-50 dark:bg-gray-800/50 px-5 py-3 border-b border-gray-200 dark:border-gray-800 flex justify-between items-center flex-wrap gap-2">
+                                <div>
+                                    <h3 class="font-bold text-gray-900 dark:text-gray-100">${cNameEsc} Averages</h3>
+                                    ${cineplex?.address ? `<p class="text-xs text-gray-500 dark:text-gray-400">${this.escapeHtml(cineplex.address)}</p>` : ''}
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <button type="button" data-action="edit" data-target="cineplex" data-id1="${cIdEsc}" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 text-xs font-bold px-2.5 py-1 bg-indigo-50 dark:bg-indigo-900/30 rounded transition-colors">Edit Cineplex</button>
+                                    <button type="button" data-action="delete" data-target="cineplex" data-id1="${cIdEsc}" class="text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300 text-xs font-bold px-2.5 py-1 bg-red-100 dark:bg-red-900/30 rounded transition-colors">Delete Cineplex</button>
+                                </div>
                             </div>
                             <div class="p-0">
-                                ${theaterStats.map(stat => `
-                                    <div class="flex justify-between items-center p-4 border-b border-gray-100 dark:border-gray-800 last:border-0 hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
-                                        <div class="font-semibold text-gray-700 dark:text-gray-300">Screen ${stat.theater}</div>
-                                        <div class="flex items-center space-x-3">
-                                            <div class="text-sm font-bold text-gray-900 dark:text-gray-100">${stat.avg}</div>
-                                            ${stat.avg !== 'N/A' ? this.getStaticStars(Math.round(stat.avg)) : '<span class="text-xs text-gray-400 dark:text-gray-600 italic">No ratings</span>'}
-                                            <div class="text-xs text-gray-500 w-12 text-right">(${stat.count} rating${stat.count !== 1 ? 's' : ''})</div>
+                                ${theaterRows.length === 0 ? `<div class="p-5 text-sm text-gray-500">No theaters added yet.</div>` : theaterRows.map(item => `
+                                    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 p-4 border-b border-gray-100 dark:border-gray-800 last:border-0 hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+                                        <button type="button" data-action="filter-theater" data-value="${this.escapeHtml(item.theater)}" class="text-left font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+                                            ${this.escapeHtml(this.formatTheaterLabel(item.theater))}
+                                        </button>
+                                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                                            ${this.renderInlineAvgBadge('Overall', item.stats.overall)}
+                                            ${this.renderInlineAvgBadge('Screen', item.stats.screen)}
+                                            ${this.renderInlineAvgBadge('Sound', item.stats.sound)}
+                                            <span class="text-gray-500 dark:text-gray-400">(${item.stats.totalReviews} review${item.stats.totalReviews !== 1 ? 's' : ''})</span>
                                         </div>
                                     </div>
                                 `).join('')}
                             </div>
                         </div>`;
-                    } else {
-                        const validReviews = reviews.filter(r => r.rating > 0);
-                        const avg = validReviews.length ? (validReviews.reduce((acc, r) => acc + r.rating, 0) / validReviews.length).toFixed(1) : 'N/A';
+                    } else if (rowKey === 'all') {
+                        const tLabelEsc = this.escapeHtml(this.formatTheaterLabel(theaterNumber));
+                        const tValEsc = this.escapeHtml(theaterNumber);
+                        const stats = this.computeCategoryStats(reviews);
+                        const rowsList = this.getRowsForTheater(cineplexId, theaterNumber);
+
                         html += `
-                        <div class="bg-white dark:bg-gray-900 rounded-xl shadow-md border border-gray-200 dark:border-gray-800 p-5 mb-6 flex justify-between items-center">
-                            <div>
-                                <h3 class="font-bold text-gray-900 dark:text-gray-100 text-lg">Screen ${theaterNumber}</h3>
-                                <p class="text-xs text-gray-500 dark:text-gray-400">${cineplex?.name}</p>
-                                <button onclick="app.requestProtectedAction('delete', 'theater', '${cineplexId}', '${theaterNumber}')" class="text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300 text-xs font-bold mt-3 px-2 py-1 bg-red-100 dark:bg-red-900/30 rounded">Delete Theater</button>
-                            </div>
-                            <div class="text-right">
-                                <div class="flex items-center justify-end space-x-1 mb-1">
-                                    <span class="font-bold text-xl text-gray-900 dark:text-gray-100 mr-2">${avg}</span>
-                                    ${avg !== 'N/A' ? this.getStaticStars(Math.round(avg)) : ''}
+                        <div class="bg-white dark:bg-gray-900 rounded-xl shadow-md border border-gray-200 dark:border-gray-800 p-5 space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3">
+                                <div>
+                                    <h3 class="font-bold text-gray-900 dark:text-gray-100 text-lg">${tLabelEsc}</h3>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400">${cNameEsc} · ${stats.totalReviews} review${stats.totalReviews !== 1 ? 's' : ''}</p>
+                                    <div class="mt-3 flex flex-wrap gap-2">
+                                        <button type="button" data-action="rename" data-target="theater" data-id1="${cIdEsc}" data-id2="${tValEsc}" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 text-xs font-bold px-2.5 py-1 bg-indigo-50 dark:bg-indigo-900/30 rounded transition-colors">Rename / Merge</button>
+                                        <button type="button" data-action="delete" data-target="theater" data-id1="${cIdEsc}" data-id2="${tValEsc}" class="text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300 text-xs font-bold px-2.5 py-1 bg-red-100 dark:bg-red-900/30 rounded transition-colors">Delete Theater</button>
+                                    </div>
                                 </div>
-                                <p class="text-xs text-gray-500">${reviews.length} Total Reviews</p>
+                                <div class="grid grid-cols-3 gap-2 sm:w-72">
+                                    ${this.renderAvgPill('Overall', stats.overall)}
+                                    ${this.renderAvgPill('Screen', stats.screen)}
+                                    ${this.renderAvgPill('Sound', stats.sound)}
+                                </div>
+                            </div>
+                        </div>`;
+
+                        if (rowsList.length > 0) {
+                            html += `
+                            <div class="bg-white dark:bg-gray-900 rounded-xl shadow-md border border-gray-200 dark:border-gray-800 overflow-hidden">
+                                <div class="bg-gray-50 dark:bg-gray-800/50 px-5 py-2.5 border-b border-gray-200 dark:border-gray-800">
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Row Averages</h4>
+                                </div>
+                                <div>
+                                    ${rowsList.map(rInfo => {
+                                        const rStats = this.computeCategoryStats(reviews.filter(r => this.normalizeKey(r.row) === rInfo.key));
+                                        return `
+                                            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 px-5 py-3 border-b border-gray-100 dark:border-gray-800 last:border-0 hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+                                                <button type="button" data-action="filter-row" data-value="${this.escapeHtml(rInfo.key)}" class="text-left font-semibold text-indigo-600 dark:text-indigo-400 hover:underline text-sm">
+                                                    Row ${this.escapeHtml(rInfo.label)}
+                                                </button>
+                                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                                                    ${this.renderInlineAvgBadge('Overall', rStats.overall)}
+                                                    ${this.renderInlineAvgBadge('Screen', rStats.screen)}
+                                                    ${this.renderInlineAvgBadge('Sound', rStats.sound)}
+                                                    <span class="text-gray-500 dark:text-gray-400">(${rStats.totalReviews} review${rStats.totalReviews !== 1 ? 's' : ''})</span>
+                                                </div>
+                                            </div>`;
+                                    }).join('')}
+                                </div>
+                            </div>`;
+                        }
+                    } else {
+                        const tLabelEsc = this.escapeHtml(this.formatTheaterLabel(theaterNumber));
+                        const matchedRow = this.getRowsForTheater(cineplexId, theaterNumber).find(r => r.key === rowKey);
+                        const rowLabelEsc = this.escapeHtml(matchedRow?.label || rowKey);
+                        const stats = this.computeCategoryStats(reviews);
+
+                        html += `
+                        <div class="bg-white dark:bg-gray-900 rounded-xl shadow-md border border-gray-200 dark:border-gray-800 p-5">
+                            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3">
+                                <div>
+                                    <h3 class="font-bold text-gray-900 dark:text-gray-100 text-lg">${tLabelEsc} · Row ${rowLabelEsc}</h3>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400">${cNameEsc} · ${stats.totalReviews} review${stats.totalReviews !== 1 ? 's' : ''}</p>
+                                </div>
+                                <div class="grid grid-cols-3 gap-2 sm:w-72">
+                                    ${this.renderAvgPill('Overall', stats.overall)}
+                                    ${this.renderAvgPill('Screen', stats.screen)}
+                                    ${this.renderAvgPill('Sound', stats.sound)}
+                                </div>
                             </div>
                         </div>`;
                     }
+                }
+
+                if (reviews.length === 0) {
+                    html += `<div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-10 text-center text-gray-500">No ratings found for these filters.</div>`;
+                    container.innerHTML = html;
+                    return;
                 }
 
                 html += `<div class="bg-white dark:bg-gray-900 rounded-xl shadow-md border border-gray-200 dark:border-gray-800 overflow-hidden">`;
                 html += reviews.map((review, index) => {
                     const date = new Date(review.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
                     const cplex = this.data.cineplexes.find(c => c.id === review.cineplexId);
+                    const hasSubRatings = Number(review.screenRating) > 0 || Number(review.soundRating) > 0;
+                    const rIdEsc = this.escapeHtml(review.id);
+
                     return `
                         <div class="p-5 ${index !== reviews.length - 1 ? 'border-b border-gray-100 dark:border-gray-800' : ''}">
-                            <div class="flex justify-between items-start mb-2">
-                                <div>
+                            <div class="flex justify-between items-start gap-3 mb-2">
+                                <div class="min-w-0">
                                     <div class="flex items-center flex-wrap gap-2">
-                                        <span class="font-bold text-gray-900 dark:text-gray-100">${review.author || 'Anonymous'}</span>
-                                        ${review.seat ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 uppercase border border-gray-200 dark:border-gray-700">Seat ${review.seat}</span>` : ''}
-                                        ${theaterNumber === 'all' ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 uppercase border border-indigo-100 dark:border-indigo-800/50">Screen ${review.theaterNumber}</span>` : ''}
-                                        ${cineplexId === 'all' ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 uppercase border border-gray-200 dark:border-gray-700 truncate max-w-[120px]" title="${cplex?.name}">${cplex?.name}</span>` : ''}
+                                        <span class="font-bold text-gray-900 dark:text-gray-100">${this.escapeHtml(review.author || 'Anonymous')}</span>
+                                        ${review.row ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 uppercase border border-gray-200 dark:border-gray-700">Row ${this.escapeHtml(review.row)}</span>` : ''}
+                                        ${review.seat ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 uppercase border border-gray-200 dark:border-gray-700">Seat ${this.escapeHtml(review.seat)}</span>` : ''}
+                                        ${theaterNumber === 'all' ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 uppercase border border-indigo-100 dark:border-indigo-800/50">${this.escapeHtml(this.formatTheaterLabel(review.theaterNumber))}</span>` : ''}
+                                        ${cineplexId === 'all' && cplex?.name ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 uppercase border border-gray-200 dark:border-gray-700 truncate max-w-[160px]" title="${this.escapeHtml(cplex.name)}">${this.escapeHtml(cplex.name)}</span>` : ''}
                                     </div>
-                                    <div class="text-xs text-gray-500 mt-1">${date}</div>
+                                    <div class="text-xs text-gray-500 mt-1">${this.escapeHtml(date)}</div>
                                 </div>
-                                <div class="flex flex-col items-end">
-                                    <div class="flex shrink-0 ml-4">${review.rating > 0 ? this.getStaticStars(review.rating, 'w-4 h-4') : '<span class="text-xs text-gray-400 dark:text-gray-600 font-medium italic">No rating</span>'}</div>
+                                <div class="flex flex-col items-end shrink-0">
+                                    <div class="flex items-center">
+                                        ${Number(review.rating) > 0 ? this.getStaticStars(Number(review.rating), 'w-4 h-4') : '<span class="text-xs text-gray-400 dark:text-gray-600 font-medium italic">No rating</span>'}
+                                    </div>
+                                    ${hasSubRatings ? `
+                                        <div class="mt-1 flex flex-wrap justify-end gap-2 text-[10px] font-semibold text-gray-500 dark:text-gray-400">
+                                            ${Number(review.screenRating) > 0 ? `<span>Screen: <span class="text-gray-800 dark:text-gray-200">${Number(review.screenRating)}</span><span class="text-amber-400">★</span></span>` : ''}
+                                            ${Number(review.soundRating) > 0 ? `<span>Sound: <span class="text-gray-800 dark:text-gray-200">${Number(review.soundRating)}</span><span class="text-amber-400">★</span></span>` : ''}
+                                        </div>` : ''}
                                     <div class="mt-2 flex space-x-2">
-                                        <button onclick="app.requestProtectedAction('edit', 'review', '${review.id}')" class="text-indigo-500 dark:text-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300 text-[10px] uppercase tracking-wider font-bold">Edit</button>
-                                        <button onclick="app.requestProtectedAction('delete', 'review', '${review.id}')" class="text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300 text-[10px] uppercase tracking-wider font-bold">Delete</button>
+                                        <button type="button" data-action="edit" data-target="review" data-id1="${rIdEsc}" class="text-indigo-500 dark:text-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300 text-[10px] uppercase tracking-wider font-bold">Edit</button>
+                                        <button type="button" data-action="delete" data-target="review" data-id1="${rIdEsc}" class="text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300 text-[10px] uppercase tracking-wider font-bold">Delete</button>
                                     </div>
                                 </div>
                             </div>
-                            <p class="text-gray-700 dark:text-gray-300 text-sm leading-relaxed">${review.text}</p>
+                            <p class="text-gray-700 dark:text-gray-300 text-sm leading-relaxed whitespace-pre-line">${this.escapeHtml(review.text)}</p>
+                            ${review.movie ? `
+                                <div class="mt-2.5 flex items-center text-xs text-gray-500 dark:text-gray-400">
+                                    <svg class="w-3.5 h-3.5 mr-1.5 text-indigo-500 dark:text-indigo-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"></path></svg>
+                                    <span>Watched: <span class="font-medium text-gray-700 dark:text-gray-300">${this.escapeHtml(review.movie)}</span></span>
+                                </div>` : ''}
                         </div>`;
                 }).join('');
                 html += `</div>`;
                 container.innerHTML = html;
-            },
-
-            getTheaterStats(reviews) {
-                const groups = {};
-                reviews.forEach(r => {
-                    if (!groups[r.theaterNumber]) groups[r.theaterNumber] = { total: 0, count: 0 };
-                    if (r.rating > 0) { groups[r.theaterNumber].total += r.rating; groups[r.theaterNumber].count += 1; }
-                });
-                return Object.keys(groups).map(t => ({
-                    theater: t,
-                    avg: groups[t].count > 0 ? (groups[t].total / groups[t].count).toFixed(1) : 'N/A',
-                    count: groups[t].count
-                })).sort((a, b) => a.theater.localeCompare(b.theater, undefined, {numeric: true}));
             },
 
             getStaticStars(rating, sizeClass = 'w-4 h-4') {
@@ -577,7 +1228,7 @@
                     const isFilled = i <= rating;
                     const fillAttr = isFilled ? 'currentColor' : 'none';
                     const colorClass = isFilled ? 'text-amber-400' : 'text-gray-300 dark:text-gray-700';
-                    html += `<svg class="${sizeClass} ${colorClass}" fill="${fillAttr}" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg>`;
+                    html += `<svg class="${sizeClass} ${colorClass}" fill="${fillAttr}" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${STAR_PATH}"></path></svg>`;
                 }
                 return html + '</div>';
             },
@@ -586,12 +1237,13 @@
                 this.state.pendingAction = { type, target, id1, id2 };
                 document.getElementById('auth-password').value = '';
                 this.openModal('auth-modal');
+                setTimeout(() => document.getElementById('auth-password').focus(), 50);
             },
 
             submitAuth(e) {
                 e.preventDefault();
                 const pwd = document.getElementById('auth-password').value;
-                if (pwd === '1234') {
+                if (pwd === 'SundayHandy') {
                     this.closeModal('auth-modal');
                     this.executePendingAction();
                 } else {
@@ -599,61 +1251,266 @@
                 }
             },
 
-            async executePendingAction() {
-                const { type, target, id1, id2 } = this.state.pendingAction;
-                
-                try {
-                    if (type === 'delete') {
-                        if (target === 'cineplex') {
-                            await deleteDoc(doc(db, 'cineplexes', id1));
-                            const reviewsToDelete = this.data.reviews.filter(r => r.cineplexId === id1);
-                            for (const r of reviewsToDelete) {
-                                await deleteDoc(doc(db, 'reviews', r.id));
-                            }
-                        } else if (target === 'theater') {
-                            const reviewsToDelete = this.data.reviews.filter(r => r.cineplexId === id1 && r.theaterNumber === id2);
-                            for (const r of reviewsToDelete) {
-                                await deleteDoc(doc(db, 'reviews', r.id));
-                            }
-                        } else if (target === 'review') {
-                            await deleteDoc(doc(db, 'reviews', id1));
-                        }
-                        this.showNotification('Deleted successfully globally', 'success');
-                        
-                    } else if (type === 'edit' && target === 'review') {
-                        const review = this.data.reviews.find(r => r.id === id1);
-                        if (review) {
-                            document.getElementById('edit-review-id').value = review.id;
-                            document.getElementById('edit-author').value = review.author || '';
-                            document.getElementById('edit-seat').value = review.seat || '';
-                            document.getElementById('edit-text').value = review.text || '';
-                            this.setEditRating(review.rating || 0);
-                            this.openModal('edit-modal');
-                        }
-                    }
-                } catch (error) {
-                    console.error("Error executing action:", error);
-                    this.showNotification("Action failed", 'error');
-                }
-                
+            executePendingAction() {
+                const action = this.state.pendingAction;
                 this.state.pendingAction = null;
+                if (!action) return;
+
+                const { type, target, id1, id2 } = action;
+
+                if (type === 'delete') {
+                    let message = 'Are you sure you want to delete this item?';
+                    if (target === 'cineplex') {
+                        const cineplex = this.data.cineplexes.find(c => c.id === id1);
+                        const count = this.data.reviews.filter(r => r.cineplexId === id1).length;
+                        message = `Delete cineplex "${cineplex?.name || 'Unknown'}" and all ${count} associated review${count !== 1 ? 's' : ''}?`;
+                    } else if (target === 'theater') {
+                        const cineplex = this.data.cineplexes.find(c => c.id === id1);
+                        const count = this.data.reviews.filter(r => r.cineplexId === id1 && r.theaterNumber === id2).length;
+                        message = `Delete "${this.formatTheaterLabel(id2)}" from ${cineplex?.name || 'this cineplex'} and all ${count} associated review${count !== 1 ? 's' : ''}?`;
+                    } else if (target === 'review') {
+                        const review = this.data.reviews.find(r => r.id === id1);
+                        message = `Delete the review by "${review?.author || 'Anonymous'}" for ${this.formatTheaterLabel(review?.theaterNumber || '')}?`;
+                    }
+                    this.state.pendingConfirm = { target, id1, id2 };
+                    document.getElementById('confirm-message').textContent = message;
+                    this.openModal('confirm-modal');
+                    return;
+                }
+
+                if (type === 'edit' && target === 'review') {
+                    this.openEditReviewModal(id1);
+                } else if (type === 'edit' && target === 'cineplex') {
+                    const cineplex = this.data.cineplexes.find(c => c.id === id1);
+                    if (cineplex) {
+                        document.getElementById('edit-cineplex-id').value = cineplex.id;
+                        document.getElementById('edit-cineplex-name').value = cineplex.name || '';
+                        document.getElementById('edit-cineplex-address').value = cineplex.address || '';
+                        this.openModal('edit-cineplex-modal');
+                    }
+                } else if (type === 'rename' && target === 'theater') {
+                    this.openRenameTheaterModal(id1, id2);
+                }
+            },
+
+            cancelConfirm() {
+                this.state.pendingConfirm = null;
+                this.closeModal('confirm-modal');
+            },
+
+            async executeConfirmedDelete() {
+                const pending = this.state.pendingConfirm;
+                this.state.pendingConfirm = null;
+                this.closeModal('confirm-modal');
+                if (!pending) return;
+
+                const { target, id1, id2 } = pending;
+
+                try {
+                    if (target === 'cineplex') {
+                        const reviewsToDelete = this.data.reviews.filter(r => r.cineplexId === id1);
+                        const ops = reviewsToDelete.map(r => (batch) => batch.delete(doc(db, 'reviews', r.id)));
+                        ops.push((batch) => batch.delete(doc(db, 'cineplexes', id1)));
+                        await this.commitInBatches(ops);
+                        if (document.getElementById('browse-cineplex').value === id1) {
+                            document.getElementById('browse-cineplex').value = 'all';
+                        }
+                    } else if (target === 'theater') {
+                        const reviewsToDelete = this.data.reviews.filter(r => r.cineplexId === id1 && r.theaterNumber === id2);
+                        const ops = reviewsToDelete.map(r => (batch) => batch.delete(doc(db, 'reviews', r.id)));
+                        const cineplex = this.data.cineplexes.find(c => c.id === id1);
+                        if (cineplex && Array.isArray(cineplex.theaters) && cineplex.theaters.includes(id2)) {
+                            const updated = cineplex.theaters.filter(t => t !== id2);
+                            ops.push((batch) => batch.update(doc(db, 'cineplexes', id1), { theaters: updated }));
+                        }
+                        if (ops.length > 0) await this.commitInBatches(ops);
+                        if (document.getElementById('browse-theater').value === id2) {
+                            document.getElementById('browse-theater').value = 'all';
+                        }
+                    } else if (target === 'review') {
+                        await deleteDoc(doc(db, 'reviews', id1));
+                    }
+                    this.showNotification('Deleted successfully globally', 'success');
+                } catch (error) {
+                    console.error("Error deleting:", error);
+                    this.showNotification('Delete failed', 'error');
+                }
+            },
+
+            async submitEditCineplex(e) {
+                e.preventDefault();
+                const id = document.getElementById('edit-cineplex-id').value;
+                const name = document.getElementById('edit-cineplex-name').value.trim();
+                const address = document.getElementById('edit-cineplex-address').value.trim();
+                if (!id || !name) return;
+
+                try {
+                    await updateDoc(doc(db, 'cineplexes', id), { name, address });
+                    this.closeModal('edit-cineplex-modal');
+                    this.showNotification('Cineplex updated!', 'success');
+                } catch (error) {
+                    console.error("Error updating cineplex:", error);
+                    this.showNotification('Failed to update cineplex', 'error');
+                }
+            },
+
+            openRenameTheaterModal(cineplexId, oldTheater) {
+                const cineplex = this.data.cineplexes.find(c => c.id === cineplexId);
+                const count = this.data.reviews.filter(r => r.cineplexId === cineplexId && r.theaterNumber === oldTheater).length;
+                const others = this.getTheatersForCineplex(cineplexId).filter(t => t !== oldTheater);
+
+                document.getElementById('rename-cineplex-id').value = cineplexId;
+                document.getElementById('rename-old-theater').value = oldTheater;
+                document.getElementById('rename-new-theater').value = oldTheater;
+                document.getElementById('rename-theater-desc').textContent =
+                    `Renaming "${this.formatTheaterLabel(oldTheater)}" at ${cineplex?.name || 'this cineplex'} (${count} review${count !== 1 ? 's' : ''} will be updated).`;
+
+                const mergeWrap = document.getElementById('merge-existing-wrap');
+                const mergeSelect = document.getElementById('merge-existing-select');
+                if (others.length > 0) {
+                    let html = '<option value="">— Or type a new name below —</option>';
+                    others.forEach(t => {
+                        html += `<option value="${this.escapeHtml(t)}">${this.escapeHtml(this.formatTheaterLabel(t))}</option>`;
+                    });
+                    mergeSelect.innerHTML = html;
+                    mergeSelect.value = '';
+                    mergeWrap.classList.remove('hidden');
+                } else {
+                    mergeWrap.classList.add('hidden');
+                }
+
+                this.openModal('rename-theater-modal');
+            },
+
+            onMergeSelectChange() {
+                const val = document.getElementById('merge-existing-select').value;
+                if (val) document.getElementById('rename-new-theater').value = val;
+            },
+
+            async submitRenameTheater(e) {
+                e.preventDefault();
+                const cineplexId = document.getElementById('rename-cineplex-id').value;
+                const oldName = document.getElementById('rename-old-theater').value;
+                const newName = document.getElementById('rename-new-theater').value.trim();
+
+                if (!cineplexId || !newName) return;
+                if (newName === oldName) {
+                    this.closeModal('rename-theater-modal');
+                    return;
+                }
+
+                const reviewsToUpdate = this.data.reviews.filter(
+                    r => r.cineplexId === cineplexId && r.theaterNumber === oldName
+                );
+                const cineplex = this.data.cineplexes.find(c => c.id === cineplexId);
+                const currentTheaters = Array.isArray(cineplex?.theaters) ? cineplex.theaters : [];
+                const updatedTheaters = [...new Set([
+                    ...currentTheaters.filter(t => t !== oldName),
+                    newName
+                ])];
+
+                const ops = reviewsToUpdate.map(r => (batch) =>
+                    batch.update(doc(db, 'reviews', r.id), { theaterNumber: newName })
+                );
+                ops.push((batch) => batch.update(doc(db, 'cineplexes', cineplexId), { theaters: updatedTheaters }));
+
+                try {
+                    await this.commitInBatches(ops);
+                    this.state.pendingBrowseTheater = newName;
+                    this.closeModal('rename-theater-modal');
+                    this.showNotification(
+                        reviewsToUpdate.length > 0
+                            ? `Updated ${reviewsToUpdate.length} review${reviewsToUpdate.length !== 1 ? 's' : ''} to "${this.formatTheaterLabel(newName)}"`
+                            : `Renamed theater to "${this.formatTheaterLabel(newName)}"`,
+                        'success'
+                    );
+                } catch (error) {
+                    console.error("Error renaming theater:", error);
+                    this.showNotification('Failed to rename theater', 'error');
+                }
+            },
+
+            openEditReviewModal(id) {
+                const review = this.data.reviews.find(r => r.id === id);
+                if (!review) return;
+
+                document.getElementById('edit-review-id').value = review.id;
+
+                const editCineplex = document.getElementById('edit-cineplex');
+                const sorted = [...this.data.cineplexes].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+                editCineplex.innerHTML = sorted.map(c =>
+                    `<option value="${this.escapeHtml(c.id)}">${this.escapeHtml(c.name)}</option>`
+                ).join('');
+                editCineplex.value = review.cineplexId;
+
+                this.populateEditTheaterDropdown(review.cineplexId, review.theaterNumber);
+
+                document.getElementById('edit-row').value = review.row || '';
+                document.getElementById('edit-seat').value = review.seat || '';
+                document.getElementById('edit-author').value = review.author || '';
+                document.getElementById('edit-text').value = review.text || '';
+                document.getElementById('edit-movie').value = review.movie || '';
+
+                this.state.editRatings = {
+                    overall: Number(review.rating) || 0,
+                    screen: Number(review.screenRating) || 0,
+                    sound: Number(review.soundRating) || 0
+                };
+                this.renderStarSelector('edit-star-overall', this.state.editRatings.overall, 'overall', 'edit', 'w-6 h-6');
+                this.renderStarSelector('edit-star-screen', this.state.editRatings.screen, 'screen', 'edit', 'w-6 h-6');
+                this.renderStarSelector('edit-star-sound', this.state.editRatings.sound, 'sound', 'edit', 'w-6 h-6');
+
+                this.openModal('edit-modal');
+            },
+
+            onEditCineplexChange() {
+                const cineplexId = document.getElementById('edit-cineplex').value;
+                this.populateEditTheaterDropdown(cineplexId, '');
+            },
+
+            populateEditTheaterDropdown(cineplexId, selectedTheater) {
+                const editTheater = document.getElementById('edit-theater');
+                const theaters = this.getTheatersForCineplex(cineplexId);
+                if (selectedTheater && !theaters.includes(selectedTheater)) {
+                    theaters.push(selectedTheater);
+                }
+                if (theaters.length === 0) {
+                    editTheater.innerHTML = '<option value="" disabled selected>No theaters — click + New</option>';
+                } else {
+                    editTheater.innerHTML = theaters.map(t =>
+                        `<option value="${this.escapeHtml(t)}">${this.escapeHtml(this.formatTheaterLabel(t))}</option>`
+                    ).join('');
+                }
+                if (selectedTheater) editTheater.value = selectedTheater;
             },
 
             async submitEdit(e) {
                 e.preventDefault();
-                
+
                 const id = document.getElementById('edit-review-id').value;
+                const cineplexId = document.getElementById('edit-cineplex').value;
+                const theaterNumber = document.getElementById('edit-theater').value.trim();
+
+                if (!cineplexId || !theaterNumber) {
+                    this.showNotification('Please select a cineplex and theater.', 'error');
+                    return;
+                }
+
                 const updateData = {
-                    author: document.getElementById('edit-author').value.trim(),
+                    cineplexId,
+                    theaterNumber,
+                    row: document.getElementById('edit-row').value.trim(),
                     seat: document.getElementById('edit-seat').value.trim(),
+                    author: document.getElementById('edit-author').value.trim(),
                     text: document.getElementById('edit-text').value.trim(),
-                    rating: this.state.editRating
+                    movie: document.getElementById('edit-movie').value.trim(),
+                    rating: this.state.editRatings.overall,
+                    screenRating: this.state.editRatings.screen,
+                    soundRating: this.state.editRatings.sound
                 };
-                
+
                 try {
-                    const docRef = doc(db, 'reviews', id);
-                    await updateDoc(docRef, updateData);
-                    
+                    await updateDoc(doc(db, 'reviews', id), updateData);
                     this.showNotification('Review updated globally', 'success');
                     this.closeModal('edit-modal');
                 } catch (error) {
@@ -668,7 +1525,7 @@
             showNotification(msg, type = 'success') {
                 const notif = document.getElementById('notification');
                 notif.textContent = msg;
-                notif.className = `fixed top-20 left-1/2 transform -translate-x-1/2 z-50 px-5 py-3 rounded-lg shadow-xl text-sm font-bold text-white transition-all duration-300 ${type === 'success' ? 'bg-emerald-600' : 'bg-red-600'}`;
+                notif.className = `fixed top-20 left-1/2 transform -translate-x-1/2 z-[70] px-5 py-3 rounded-lg shadow-xl text-sm font-bold text-white transition-all duration-300 ${type === 'success' ? 'bg-emerald-600' : 'bg-red-600'}`;
                 notif.classList.remove('hidden', 'opacity-0', '-translate-y-4');
                 setTimeout(() => {
                     notif.classList.add('opacity-0', '-translate-y-4');
