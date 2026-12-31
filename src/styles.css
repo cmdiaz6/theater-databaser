@@ -5,7 +5,7 @@
    ===================================================================== */
 :root {
     /* Backgrounds / surfaces */
-    --color-page: #f9fafb;               /* Outer page background */
+    --color-page: #fdfbf7;               /* Outer page background */
     --color-surface: #ffffff;            /* Cards, nav bar, modals, menus */
     --color-surface-alt: #f3f4f6;        /* Hover states & secondary pills */
     --color-surface-soft: #f9fafb;       /* Card headers & rating boxes */
@@ -24,10 +24,10 @@
     --color-text-subtle: #9ca3af;        /* Placeholders, empty stars, disabled */
 
     /* Primary accent (buttons, active tab, links, focus outlines) */
-    --color-accent: #4f46e5;
+    --color-accent: #337b8e;             /* most common */
     --color-accent-hover: #6366f1;
-    --color-accent-text: #4f46e5;
-    --color-accent-soft: #eef2ff;
+    --color-accent-text: #337b8e;        /* most common */
+    --color-accent-soft: #eef2ff;        /* 2nd most common */
     --color-accent-border: #e0e7ff;
 
     /* Status & ratings */
@@ -41,8 +41,8 @@
 
 html.dark {
     /* Backgrounds / surfaces */
-    --color-page: #030712;
-    --color-surface: #111827;
+    --color-page: #0c0e0e;
+    --color-surface: #171a21;
     --color-surface-alt: #1f2937;
     --color-surface-soft: rgba(31, 41, 55, 0.5);
     --color-input: #1f2937;
@@ -60,14 +60,14 @@ html.dark {
     --color-text-subtle: #6b7280;
 
     /* Primary accent */
-    --color-accent: #4f46e5;
+    --color-accent: #337b8e;
     --color-accent-hover: #6366f1;
-    --color-accent-text: #818cf8;
-    --color-accent-soft: rgba(49, 46, 129, 0.35);
+    --color-accent-text: #9eccca;
+    --color-accent-soft: rgba(29, 118, 185, 0.35); /*rgba(49, 46, 129, 0.35);*/
     --color-accent-border: rgba(55, 48, 163, 0.5);
 
     /* Status & ratings */
-    --color-star: #fbbf24;
+    --color-star: #b4841e;
     --color-danger: #dc2626;
     --color-danger-hover: #ef4444;
     --color-danger-text: #f87171;
