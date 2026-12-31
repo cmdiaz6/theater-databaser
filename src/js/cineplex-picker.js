@@ -25,14 +25,14 @@ export function initCineplexPicker(selectId, opts = {}) {
 
     const trigger = document.createElement('button');
     trigger.type = 'button';
-    trigger.className = `w-full flex items-center justify-between gap-2 text-left rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 ${compact ? 'p-2' : 'p-2.5'} focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-sm shadow-sm transition-colors duration-200`;
+    trigger.className = `w-full flex items-center justify-between gap-2 text-left rounded-lg border border-line-strong bg-input text-ink ${compact ? 'p-2' : 'p-2.5'} focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent text-sm shadow-sm transition-colors duration-200`;
 
     const triggerLabel = document.createElement('span');
     triggerLabel.className = 'truncate min-w-0 flex-1';
     trigger.appendChild(triggerLabel);
 
     const chevron = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    chevron.setAttribute('class', 'w-4 h-4 text-gray-400 shrink-0');
+    chevron.setAttribute('class', 'w-4 h-4 text-ink-subtle shrink-0');
     chevron.setAttribute('fill', 'none');
     chevron.setAttribute('stroke', 'currentColor');
     chevron.setAttribute('viewBox', '0 0 24 24');
@@ -40,15 +40,15 @@ export function initCineplexPicker(selectId, opts = {}) {
     trigger.appendChild(chevron);
 
     const panel = document.createElement('div');
-    panel.className = 'hidden absolute left-0 right-0 mt-1 rounded-xl shadow-2xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 z-40 overflow-hidden';
+    panel.className = 'hidden absolute left-0 right-0 mt-1 rounded-xl shadow-2xl bg-input border border-line z-40 overflow-hidden';
 
     const searchWrap = document.createElement('div');
-    searchWrap.className = 'p-2 border-b border-gray-200 dark:border-gray-700';
+    searchWrap.className = 'p-2 border-b border-line';
 
     const searchInput = document.createElement('input');
     searchInput.type = 'text';
     searchInput.placeholder = 'Search cineplex or address...';
-    searchInput.className = 'w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 px-2.5 py-1.5 text-sm focus:outline-none focus:border-indigo-500';
+    searchInput.className = 'w-full rounded-lg border border-line-strong bg-page text-ink placeholder-ink-subtle px-2.5 py-1.5 text-sm focus:outline-none focus:border-accent';
     searchWrap.appendChild(searchInput);
 
     const listEl = document.createElement('div');
@@ -76,8 +76,7 @@ export function initCineplexPicker(selectId, opts = {}) {
         }
         activeIndex = (idx + items.length) % items.length;
         items.forEach((el, i) => {
-            el.classList.toggle('bg-indigo-50', i === activeIndex);
-            el.classList.toggle('dark:bg-indigo-900/40', i === activeIndex);
+            el.classList.toggle('bg-accent-soft', i === activeIndex);
         });
         items[activeIndex].scrollIntoView({ block: 'nearest' });
     };
@@ -110,27 +109,27 @@ export function initCineplexPicker(selectId, opts = {}) {
         let html = '';
         if (includeAddNew) {
             html += `
-                <button type="button" data-picker-value="__add_new__" class="w-full text-left px-3 py-2 text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 border-b border-gray-100 dark:border-gray-700/70 transition-colors">
+                <button type="button" data-picker-value="__add_new__" class="w-full text-left px-3 py-2 text-sm font-semibold text-accent-text hover:bg-accent-soft border-b border-line-subtle transition-colors">
                     + Add new Cineplex
                 </button>`;
         }
         if (includeAllOption && (!q || 'all cineplexes'.includes(q))) {
             const isSel = select.value === 'all';
             html += `
-                <button type="button" data-picker-value="all" class="w-full text-left px-3 py-2 text-sm ${isSel ? 'font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50/50 dark:bg-indigo-900/20' : 'font-medium text-gray-800 dark:text-gray-200'} hover:bg-gray-100 dark:hover:bg-gray-700/70 transition-colors">
+                <button type="button" data-picker-value="all" class="w-full text-left px-3 py-2 text-sm ${isSel ? 'font-bold text-accent-text bg-accent-soft' : 'font-medium text-ink'} hover:bg-surface-alt transition-colors">
                     All Cineplexes
                 </button>`;
         }
 
         if (filtered.length === 0) {
-            html += `<div class="px-3 py-3 text-xs text-gray-400 dark:text-gray-500 text-center">No matching cineplexes</div>`;
+            html += `<div class="px-3 py-3 text-xs text-ink-subtle text-center">No matching cineplexes</div>`;
         } else {
             html += filtered.map(c => {
                 const isSel = select.value === c.id;
                 return `
-                    <button type="button" data-picker-value="${escapeHtml(c.id)}" class="w-full text-left px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700/70 transition-colors ${isSel ? 'bg-indigo-50/50 dark:bg-indigo-900/20' : ''}">
-                        <div class="text-sm ${isSel ? 'font-bold text-indigo-600 dark:text-indigo-400' : 'font-medium text-gray-900 dark:text-gray-100'}">${escapeHtml(c.name)}</div>
-                        ${c.address ? `<div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">${escapeHtml(c.address)}</div>` : ''}
+                    <button type="button" data-picker-value="${escapeHtml(c.id)}" class="w-full text-left px-3 py-2 hover:bg-surface-alt transition-colors ${isSel ? 'bg-accent-soft' : ''}">
+                        <div class="text-sm ${isSel ? 'font-bold text-accent-text' : 'font-medium text-ink'}">${escapeHtml(c.name)}</div>
+                        ${c.address ? `<div class="text-xs text-ink-muted mt-0.5">${escapeHtml(c.address)}</div>` : ''}
                     </button>`;
             }).join('');
         }
@@ -142,17 +141,17 @@ export function initCineplexPicker(selectId, opts = {}) {
     const syncLabel = () => {
         const val = select.value;
         if (val === 'all' && includeAllOption) {
-            triggerLabel.innerHTML = `<span class="text-gray-900 dark:text-gray-200">All Cineplexes</span>`;
+            triggerLabel.innerHTML = `<span class="text-ink">All Cineplexes</span>`;
             return;
         }
         const c = data.cineplexes.find(item => item.id === val);
         if (!c) {
-            triggerLabel.innerHTML = `<span class="text-gray-400 dark:text-gray-500">${escapeHtml(placeholder)}</span>`;
+            triggerLabel.innerHTML = `<span class="text-ink-subtle">${escapeHtml(placeholder)}</span>`;
             return;
         }
         triggerLabel.innerHTML = c.address
-            ? `<span class="text-gray-900 dark:text-gray-100 font-medium">${escapeHtml(c.name)}</span> <span class="text-gray-400 dark:text-gray-500 text-xs font-normal ml-1">${escapeHtml(c.address)}</span>`
-            : `<span class="text-gray-900 dark:text-gray-100 font-medium">${escapeHtml(c.name)}</span>`;
+            ? `<span class="text-ink font-medium">${escapeHtml(c.name)}</span> <span class="text-ink-subtle text-xs font-normal ml-1">${escapeHtml(c.address)}</span>`
+            : `<span class="text-ink font-medium">${escapeHtml(c.name)}</span>`;
     };
 
     trigger.addEventListener('click', (e) => {

@@ -2,7 +2,7 @@ import { DEFAULT_FEATURES, FEATURE_STYLES } from './constants.js';
 import { db, doc, updateDoc } from './db.js';
 import { data, state } from './state.js';
 import { syncUrlHash, populateFeatureDropdown, renderBrowseList } from './browse.js';
-import { closeModal, openModal, showNotification } from './ui.js';
+import { closeModal, openModal, renderGearMenu, showNotification } from './ui.js';
 import {
     escapeHtml,
     formatCineplexOptionLabel,
@@ -75,7 +75,7 @@ export function renderScreensView() {
     if (state.currentTab === 'screens') syncUrlHash();
 
     if (!cineplexId || cineplexId === '__add_new__') {
-        container.innerHTML = `<div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-10 text-center text-gray-500 text-sm">Select a cineplex to view and edit its screen details.</div>`;
+        container.innerHTML = `<div class="bg-surface rounded-xl border border-line p-10 text-center text-ink-muted text-sm">Select a cineplex to view and edit its screen details.</div>`;
         return;
     }
 
@@ -87,31 +87,64 @@ export function renderScreensView() {
         ? allTheaters.filter(t => t === selectedTheater)
         : allTheaters;
     const cIdEsc = escapeHtml(cineplexId);
+    const cNotes = String(cineplex?.notes ?? '').trim();
+    const totalCineplexReviews = data.reviews.filter(r => r.cineplexId === cineplexId).length;
+
+    const cineplexMenu = renderGearMenu('screens-cineplex-menu', `
+        <button type="button" data-action="edit" data-target="cineplex" data-id1="${cIdEsc}" class="w-full text-left px-3 py-1.5 text-xs font-semibold text-ink-body hover:bg-surface-alt">Edit Details</button>
+        <button type="button" data-action="merge" data-target="cineplex" data-id1="${cIdEsc}" class="w-full text-left px-3 py-1.5 text-xs font-semibold text-ink-body hover:bg-surface-alt">Merge Cineplex</button>
+        <button type="button" data-action="delete" data-target="cineplex" data-id1="${cIdEsc}" class="w-full text-left px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-danger-soft">Delete Cineplex</button>
+    `);
+
+    // Cineplex info block (always shown above Screen info)
+    let html = `
+        <div class="bg-surface rounded-xl shadow-md border border-line p-4 sm:p-5 space-y-3">
+            <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <h3 class="text-lg font-bold text-ink truncate">${escapeHtml(cineplex?.name || 'Cineplex')}</h3>
+                    ${cineplex?.address
+                        ? `<p class="text-xs text-ink-muted mt-0.5">${escapeHtml(cineplex.address)}</p>`
+                        : `<p class="text-xs text-ink-subtle italic mt-0.5">No address listed</p>`}
+                    <p class="text-[11px] text-ink-subtle mt-1">${allTheaters.length} screen${allTheaters.length !== 1 ? 's' : ''} · ${totalCineplexReviews} review${totalCineplexReviews !== 1 ? 's' : ''}</p>
+                </div>
+                <div class="shrink-0">${cineplexMenu}</div>
+            </div>
+            <div class="pt-3 border-t border-line-subtle">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-ink-muted mb-1">Details</div>
+                ${cNotes
+                    ? `<p class="text-sm text-ink-body leading-relaxed whitespace-pre-line">${escapeHtml(cNotes)}</p>`
+                    : `<button type="button" data-action="edit" data-target="cineplex" data-id1="${cIdEsc}" class="text-xs font-semibold text-accent-text hover:underline">+ Add cineplex details</button>`}
+            </div>
+        </div>`;
 
     if (allTheaters.length === 0) {
-        container.innerHTML = `<div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-10 text-center text-gray-500 text-sm">No screens added for ${escapeHtml(cineplex?.name || 'this cineplex')} yet. Pick <strong>+ Add new Theater / Screen</strong> in the Screen dropdown above to start.</div>`;
+        html += `<div class="bg-surface rounded-xl border border-line p-10 text-center text-ink-muted text-sm">No screens added for ${escapeHtml(cineplex?.name || 'this cineplex')} yet. Pick <strong>+ Add new Theater / Screen</strong> in the Screen dropdown above to start.</div>`;
+        container.innerHTML = html;
         return;
     }
 
-    let html = `<div class="bg-white dark:bg-gray-900 rounded-xl shadow-md border border-gray-200 dark:border-gray-800 overflow-hidden">`;
+    html += `<div class="bg-surface rounded-xl shadow-md border border-line">`;
     html += theaters.map((t, idx) => {
         const details = getScreenDetails(cineplexId, t);
         const count = data.reviews.filter(r => r.cineplexId === cineplexId && r.theaterNumber === t).length;
         const tValEsc = escapeHtml(t);
+        const screenMenu = renderGearMenu(`screen-manage-menu-${idx}`, `
+            <button type="button" data-action="edit-details" data-target="screen" data-id1="${cIdEsc}" data-id2="${tValEsc}" class="w-full text-left px-3 py-1.5 text-xs font-semibold text-ink-body hover:bg-surface-alt">Edit Details</button>
+            <button type="button" data-action="rename" data-target="theater" data-id1="${cIdEsc}" data-id2="${tValEsc}" class="w-full text-left px-3 py-1.5 text-xs font-semibold text-ink-body hover:bg-surface-alt">Rename</button>
+            <button type="button" data-action="merge" data-target="theater" data-id1="${cIdEsc}" data-id2="${tValEsc}" class="w-full text-left px-3 py-1.5 text-xs font-semibold text-ink-body hover:bg-surface-alt">Merge Screen</button>
+            <button type="button" data-action="delete" data-target="theater" data-id1="${cIdEsc}" data-id2="${tValEsc}" class="w-full text-left px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-danger-soft">Delete Screen</button>
+        `);
         return `
-            <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 ${idx !== theaters.length - 1 ? 'border-b border-gray-100 dark:border-gray-800' : ''}">
+            <div class="p-4 sm:p-5 flex items-start justify-between gap-3 ${idx !== theaters.length - 1 ? 'border-b border-line-subtle' : ''}">
                 <div class="min-w-0">
                     <div class="flex items-center flex-wrap gap-2">
-                        <span class="font-bold text-gray-900 dark:text-gray-100">${escapeHtml(formatTheaterLabel(t))}</span>
-                        ${details.features.length > 0 ? renderFeatureBadges(details.features) : `<span class="text-xs text-gray-400 dark:text-gray-600 italic">No tags yet</span>`}
+                        <span class="font-bold text-ink">${escapeHtml(formatTheaterLabel(t))}</span>
+                        ${details.features.length > 0 ? renderFeatureBadges(details.features) : `<span class="text-xs text-ink-subtle italic">No tags yet</span>`}
                     </div>
-                    ${details.notes ? `<p class="text-xs text-gray-600 dark:text-gray-400 mt-1 whitespace-pre-line">${escapeHtml(details.notes)}</p>` : ''}
-                    <p class="text-[11px] text-gray-400 dark:text-gray-500 mt-1">${count} review${count !== 1 ? 's' : ''}</p>
+                    ${details.notes ? `<p class="text-xs text-ink-muted mt-1 whitespace-pre-line">${escapeHtml(details.notes)}</p>` : ''}
+                    <p class="text-[11px] text-ink-subtle mt-1">${count} review${count !== 1 ? 's' : ''}</p>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    <button type="button" data-action="edit-details" data-target="screen" data-id1="${cIdEsc}" data-id2="${tValEsc}" class="px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-xs font-bold transition-colors">Edit Details</button>
-                    <button type="button" data-action="rename" data-target="theater" data-id1="${cIdEsc}" data-id2="${tValEsc}" class="px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 text-xs font-bold transition-colors">Rename</button>
-                </div>
+                <div class="shrink-0">${screenMenu}</div>
             </div>`;
     }).join('');
     html += `</div>`;
@@ -148,8 +181,8 @@ export function renderScreenFeaturesEditor() {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = isSelected
-            ? `px-3 py-1.5 rounded-lg border text-xs font-bold transition-colors ${FEATURE_STYLES[key] || 'bg-indigo-600/20 text-indigo-300 border-indigo-500/50'} ring-2 ring-indigo-500/40`
-            : 'px-3 py-1.5 rounded-lg border text-xs font-semibold border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-400 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors';
+            ? `px-3 py-1.5 rounded-lg border text-xs font-bold transition-colors ${FEATURE_STYLES[key] || 'bg-accent/20 text-indigo-300 border-indigo-500/50'} ring-2 ring-accent`
+            : 'px-3 py-1.5 rounded-lg border text-xs font-semibold border-line-strong text-ink-muted bg-input hover:bg-surface-alt transition-colors';
         btn.textContent = (isSelected ? '✓ ' : '') + feat;
         btn.addEventListener('click', () => toggleScreenFeature(feat));
         checklist.appendChild(btn);
@@ -164,7 +197,7 @@ export function renderScreenFeaturesEditor() {
         labelSpan.textContent = tag;
         const removeBtn = document.createElement('button');
         removeBtn.type = 'button';
-        removeBtn.className = 'ml-0.5 text-slate-500 hover:text-red-500 font-bold';
+        removeBtn.className = 'ml-0.5 text-slate-500 hover:text-danger-text font-bold';
         removeBtn.textContent = '×';
         removeBtn.setAttribute('aria-label', `Remove ${tag}`);
         removeBtn.addEventListener('click', () => toggleScreenFeature(tag));

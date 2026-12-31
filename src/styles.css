@@ -1,3 +1,243 @@
+/* =====================================================================
+   COLOR THEME — Edit the colors below to re-theme the entire app!
+   :root sets Light Mode; html.dark overrides values for Dark Mode.
+   (Format badge colors like IMAX/XD/Dolby live in src/js/constants.js.)
+   ===================================================================== */
+:root {
+    /* Backgrounds / surfaces */
+    --color-page: #f9fafb;               /* Outer page background */
+    --color-surface: #ffffff;            /* Cards, nav bar, modals, menus */
+    --color-surface-alt: #f3f4f6;        /* Hover states & secondary pills */
+    --color-surface-soft: #f9fafb;       /* Card headers & rating boxes */
+    --color-input: #ffffff;              /* Text boxes & dropdowns */
+    --color-backdrop: rgba(17, 24, 39, 0.5); /* Dimmed area behind modals */
+
+    /* Borders & dividers */
+    --color-border: #e5e7eb;             /* Card borders & main dividers */
+    --color-border-strong: #d1d5db;      /* Input & button borders */
+    --color-border-subtle: #f3f4f6;      /* Thin row dividers inside cards */
+
+    /* Text */
+    --color-text: #111827;               /* Headings & bold primary text */
+    --color-text-body: #374151;          /* Paragraphs & form labels */
+    --color-text-muted: #6b7280;         /* Subtitles, dates, secondary info */
+    --color-text-subtle: #9ca3af;        /* Placeholders, empty stars, disabled */
+
+    /* Primary accent (buttons, active tab, links, focus outlines) */
+    --color-accent: #4f46e5;
+    --color-accent-hover: #6366f1;
+    --color-accent-text: #4f46e5;
+    --color-accent-soft: #eef2ff;
+    --color-accent-border: #e0e7ff;
+
+    /* Status & ratings */
+    --color-star: #fbbf24;               /* Filled rating stars */
+    --color-danger: #dc2626;             /* Delete buttons & error toasts */
+    --color-danger-hover: #ef4444;
+    --color-danger-text: #dc2626;
+    --color-danger-soft: #fef2f2;
+    --color-success: #059669;            /* Success toasts */
+}
+
+html.dark {
+    /* Backgrounds / surfaces */
+    --color-page: #030712;
+    --color-surface: #111827;
+    --color-surface-alt: #1f2937;
+    --color-surface-soft: rgba(31, 41, 55, 0.5);
+    --color-input: #1f2937;
+    --color-backdrop: rgba(3, 7, 18, 0.8);
+
+    /* Borders & dividers */
+    --color-border: #1f2937;
+    --color-border-strong: #374151;
+    --color-border-subtle: #1f2937;
+
+    /* Text */
+    --color-text: #f3f4f6;
+    --color-text-body: #d1d5db;
+    --color-text-muted: #9ca3af;
+    --color-text-subtle: #6b7280;
+
+    /* Primary accent */
+    --color-accent: #4f46e5;
+    --color-accent-hover: #6366f1;
+    --color-accent-text: #818cf8;
+    --color-accent-soft: rgba(49, 46, 129, 0.35);
+    --color-accent-border: rgba(55, 48, 163, 0.5);
+
+    /* Status & ratings */
+    --color-star: #fbbf24;
+    --color-danger: #dc2626;
+    --color-danger-hover: #ef4444;
+    --color-danger-text: #f87171;
+    --color-danger-soft: rgba(127, 29, 29, 0.3);
+    --color-success: #059669;
+}
+
+/* =====================================================================
+   REUSABLE COMPONENT CLASSES (edit once, updates everywhere!)
+   ===================================================================== */
+.card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.field,
+.field-compact {
+    display: block;
+    width: 100%;
+    border-radius: 0.5rem;
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-input);
+    color: var(--color-text);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.field {
+    padding: 0.625rem;
+}
+
+.field-compact {
+    padding: 0.5rem;
+}
+
+.field::placeholder,
+.field-compact::placeholder {
+    color: var(--color-text-subtle);
+}
+
+.field:focus,
+.field-compact:focus {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 1px var(--color-accent);
+}
+
+.field:disabled,
+.field-compact:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.field-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-text-body);
+    margin-bottom: 0.25rem;
+}
+
+.label-caps {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text-muted);
+    margin-bottom: 0.25rem;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    padding: 0.625rem 1rem;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.btn-primary {
+    border: 1px solid transparent;
+    background-color: var(--color-accent);
+    color: #ffffff;
+}
+
+.btn-primary:hover {
+    background-color: var(--color-accent-hover);
+}
+
+.btn-secondary {
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-surface-alt);
+    color: var(--color-text-body);
+}
+
+.btn-secondary:hover {
+    background-color: var(--color-border);
+}
+
+.btn-danger {
+    border: 1px solid transparent;
+    background-color: var(--color-danger);
+    color: #ffffff;
+}
+
+.btn-danger:hover {
+    background-color: var(--color-danger-hover);
+}
+
+/* Shared modal wrappers */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background-color: var(--color-backdrop);
+    backdrop-filter: blur(4px);
+    transition: opacity 0.2s;
+}
+
+.modal-panel {
+    position: relative;
+    z-index: 10;
+    display: inline-block;
+    vertical-align: bottom;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    text-align: left;
+    overflow: hidden;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    width: 100%;
+    transition: all 0.2s;
+}
+
+@media (min-width: 640px) {
+    .modal-panel {
+        vertical-align: middle;
+        margin-top: 2rem;
+        margin-bottom: 2rem;
+    }
+}
+
+.modal-footer {
+    background-color: var(--color-surface-alt);
+    border-top: 1px solid var(--color-border);
+    padding: 1rem 1.5rem;
+}
+
+@media (min-width: 640px) {
+    .modal-footer {
+        display: flex;
+        flex-direction: row-reverse;
+        gap: 0.75rem;
+    }
+}
+
+/* =====================================================================
+   ANIMATIONS & UTILITIES
+   ===================================================================== */
 @keyframes fadeIn {
     from { opacity: 0; transform: translateY(4px); }
     to { opacity: 1; transform: translateY(0); }

@@ -23,6 +23,7 @@ export const state = {
     theaterSort: 'default',
     cineplexesLoaded: false,
     reviewsLoaded: false,
+    pendingHashPush: false,
     urlFilterState: null,
     editScreenFeatures: [],
     isDark: true

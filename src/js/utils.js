@@ -1,4 +1,4 @@
-import { DEFAULT_FEATURES, FEATURE_STYLES, STAR_PATH } from './constants.js';
+import { APP_CONFIG, DATE_FILTER_DAYS, DEFAULT_FEATURES, FEATURE_STYLES, STAR_PATH } from './constants.js';
 import { data } from './state.js';
 
 export function escapeHtml(str) {
@@ -67,6 +67,23 @@ export function getScreenDetails(cineplexId, theaterNumber) {
         ? raw.features.map(f => String(f).trim()).filter(Boolean)
         : [];
     return { features, notes: String(raw.notes ?? '').trim() };
+}
+
+export function mergeScreenDetailsEntry(existing, incoming) {
+    if (!existing) return incoming;
+    if (!incoming) return existing;
+    const featureMap = new Map();
+    [...(existing.features || []), ...(incoming.features || [])].forEach(f => {
+        const trimmed = String(f).trim();
+        if (trimmed && !featureMap.has(normalizeKey(trimmed))) {
+            featureMap.set(normalizeKey(trimmed), trimmed);
+        }
+    });
+    const mergedNotes = [existing.notes, incoming.notes]
+        .map(n => String(n ?? '').trim())
+        .filter((n, i, arr) => n && arr.indexOf(n) === i)
+        .join(' | ');
+    return { features: [...featureMap.values()], notes: mergedNotes };
 }
 
 export function getAllFeatureTags() {
@@ -163,10 +180,10 @@ export function sortTheaterRows(rows, sortKey = 'default') {
 
 export function getStaticStars(rating, sizeClass = 'w-4 h-4') {
     let html = '<div class="flex">';
-    for (let i = 1; i <= 5; i++) {
+    for (let i = 1; i <= APP_CONFIG.maxStars; i++) {
         const isFilled = i <= rating;
         const fillAttr = isFilled ? 'currentColor' : 'none';
-        const colorClass = isFilled ? 'text-amber-400' : 'text-gray-300 dark:text-gray-700';
+        const colorClass = isFilled ? 'text-star' : 'text-ink-subtle';
         html += `<svg class="${sizeClass} ${colorClass}" fill="${fillAttr}" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${STAR_PATH}"></path></svg>`;
     }
     return html + '</div>';
@@ -204,10 +221,9 @@ export function matchesDateFilter(isoStr, dateFilter, fromStr, toStr, nowMs = Da
     const ts = new Date(isoStr).getTime();
     if (Number.isNaN(ts)) return false;
 
-    if (dateFilter === 'day') return ts >= nowMs - 24 * 60 * 60 * 1000;
-    if (dateFilter === 'week') return ts >= nowMs - 7 * 24 * 60 * 60 * 1000;
-    if (dateFilter === 'month') return ts >= nowMs - 30 * 24 * 60 * 60 * 1000;
-    if (dateFilter === 'year') return ts >= nowMs - 365 * 24 * 60 * 60 * 1000;
+    if (DATE_FILTER_DAYS[dateFilter]) {
+        return ts >= nowMs - DATE_FILTER_DAYS[dateFilter] * 24 * 60 * 60 * 1000;
+    }
 
     if (dateFilter === 'custom') {
         if (fromStr) {

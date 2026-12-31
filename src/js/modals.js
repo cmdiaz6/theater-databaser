@@ -1,3 +1,4 @@
+import { STORAGE_KEYS } from './constants.js';
 import { arrayUnion, collection, commitInBatches, db, deleteDoc, doc, setDoc, updateDoc } from './db.js';
 import { data, state } from './state.js';
 import { syncAllCineplexPickers } from './cineplex-picker.js';
@@ -11,6 +12,7 @@ import {
     getTheatersForCineplex,
     isoToLocalDateInput,
     localDateInputToIso,
+    mergeScreenDetailsEntry,
     normalizeKey
 } from './utils.js';
 
@@ -54,7 +56,7 @@ export async function submitRating(e) {
         const docRef = doc(collection(db, 'reviews'));
         await setDoc(docRef, newReview);
 
-        localStorage.setItem('theaterTrackerAuthor', authorName);
+        localStorage.setItem(STORAGE_KEYS.lastAuthor, authorName);
         document.getElementById('seat-row').value = '';
         document.getElementById('seat-number').value = '';
         document.getElementById('review-text').value = '';
@@ -256,8 +258,14 @@ export async function submitNewTheater(e) {
     }
 }
 
-export function requestProtectedAction(type, target, id1, id2) {
-    state.pendingAction = { type, target, id1, id2 };
+export function requestProtectedAction(type, target, id1, id2, extra) {
+    state.pendingAction = { type, target, id1, id2, extra };
+    // Only merge and delete actions require the password
+    const requiresPassword = type === 'delete' || type === 'merge';
+    if (!requiresPassword) {
+        executePendingAction();
+        return;
+    }
     document.getElementById('auth-password').value = '';
     openModal('auth-modal');
     setTimeout(() => document.getElementById('auth-password').focus(), 50);
@@ -274,12 +282,12 @@ export function submitAuth(e) {
     }
 }
 
-function executePendingAction() {
+async function executePendingAction() {
     const action = state.pendingAction;
     state.pendingAction = null;
     if (!action) return;
 
-    const { type, target, id1, id2 } = action;
+    const { type, target, id1, id2, extra } = action;
 
     if (type === 'delete') {
         let message = 'Are you sure you want to delete this item?';
@@ -301,7 +309,16 @@ function executePendingAction() {
         return;
     }
 
-    if (type === 'edit' && target === 'review') {
+    if (type === 'merge' && target === 'theater-commit' && extra) {
+        await performTheaterRenameOrMerge(id1, id2, extra);
+        return;
+    }
+
+    if (type === 'merge' && target === 'theater') {
+        openRenameTheaterModal(id1, id2, 'merge');
+    } else if (type === 'merge' && target === 'cineplex') {
+        openMergeCineplexModal(id1);
+    } else if (type === 'edit' && target === 'review') {
         openEditReviewModal(id1);
     } else if (type === 'edit' && target === 'cineplex') {
         const cineplex = data.cineplexes.find(c => c.id === id1);
@@ -309,10 +326,11 @@ function executePendingAction() {
             document.getElementById('edit-cineplex-id').value = cineplex.id;
             document.getElementById('edit-cineplex-name').value = cineplex.name || '';
             document.getElementById('edit-cineplex-address').value = cineplex.address || '';
+            document.getElementById('edit-cineplex-notes').value = cineplex.notes || '';
             openModal('edit-cineplex-modal');
         }
     } else if (type === 'rename' && target === 'theater') {
-        openRenameTheaterModal(id1, id2);
+        openRenameTheaterModal(id1, id2, 'rename');
     } else if (type === 'edit-details' && target === 'screen') {
         openScreenDetailsModal(id1, id2);
     }
@@ -340,6 +358,11 @@ export async function executeConfirmedDelete() {
             if (document.getElementById('browse-cineplex').value === id1) {
                 document.getElementById('browse-cineplex').value = 'all';
             }
+            if (document.getElementById('screens-cineplex').value === id1) {
+                document.getElementById('screens-cineplex').value = '';
+                state.lastScreensCineplex = '';
+                state.lastScreensTheater = 'all';
+            }
             syncAllCineplexPickers();
         } else if (target === 'theater') {
             const reviewsToDelete = data.reviews.filter(r => r.cineplexId === id1 && r.theaterNumber === id2);
@@ -363,6 +386,9 @@ export async function executeConfirmedDelete() {
             if (document.getElementById('browse-theater').value === id2) {
                 document.getElementById('browse-theater').value = 'all';
             }
+            if (state.lastScreensCineplex === id1 && state.lastScreensTheater === id2) {
+                state.lastScreensTheater = 'all';
+            }
         } else if (target === 'review') {
             await deleteDoc(doc(db, 'reviews', id1));
         }
@@ -378,6 +404,7 @@ export async function submitEditCineplex(e) {
     const id = document.getElementById('edit-cineplex-id').value;
     const name = document.getElementById('edit-cineplex-name').value.trim();
     const address = document.getElementById('edit-cineplex-address').value.trim();
+    const notes = document.getElementById('edit-cineplex-notes').value.trim();
     if (!id || !name) return;
 
     const dup = findDuplicateCineplex(name, address, id);
@@ -387,7 +414,7 @@ export async function submitEditCineplex(e) {
     }
 
     try {
-        await updateDoc(doc(db, 'cineplexes', id), { name, address });
+        await updateDoc(doc(db, 'cineplexes', id), { name, address, notes });
         closeModal('edit-cineplex-modal');
         showNotification('Cineplex updated!', 'success');
     } catch (error) {
@@ -396,31 +423,127 @@ export async function submitEditCineplex(e) {
     }
 }
 
-export function openRenameTheaterModal(cineplexId, oldTheater) {
+export function openMergeCineplexModal(sourceId) {
+    const source = data.cineplexes.find(c => c.id === sourceId);
+    if (!source) return;
+    const others = data.cineplexes
+        .filter(c => c.id !== sourceId)
+        .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+
+    if (others.length === 0) {
+        showNotification('No other cineplexes to merge into.', 'error');
+        return;
+    }
+
+    const reviewCount = data.reviews.filter(r => r.cineplexId === sourceId).length;
+    document.getElementById('merge-source-cineplex-id').value = sourceId;
+    document.getElementById('merge-cineplex-desc').textContent =
+        `Merge "${formatCineplexOptionLabel(source)}" (${reviewCount} review${reviewCount !== 1 ? 's' : ''}) into another cineplex.`;
+
+    const select = document.getElementById('merge-target-cineplex');
+    select.innerHTML = '<option value="" disabled selected>Select target cineplex...</option>' +
+        others.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(formatCineplexOptionLabel(c))}</option>`).join('');
+
+    openModal('merge-cineplex-modal');
+}
+
+export async function submitMergeCineplex(e) {
+    e.preventDefault();
+    const sourceId = document.getElementById('merge-source-cineplex-id').value;
+    const targetId = document.getElementById('merge-target-cineplex').value;
+    if (!sourceId || !targetId || sourceId === targetId) return;
+
+    const source = data.cineplexes.find(c => c.id === sourceId);
+    const target = data.cineplexes.find(c => c.id === targetId);
+    if (!source || !target) return;
+
+    const reviewsToMove = data.reviews.filter(r => r.cineplexId === sourceId);
+
+    const mergedTheaters = [...new Set([
+        ...(Array.isArray(target.theaters) ? target.theaters : []),
+        ...(Array.isArray(source.theaters) ? source.theaters : []),
+        ...reviewsToMove.map(r => r.theaterNumber).filter(Boolean)
+    ])];
+
+    const mergedDetails = { ...(target.screenDetails && typeof target.screenDetails === 'object' ? target.screenDetails : {}) };
+    if (source.screenDetails && typeof source.screenDetails === 'object') {
+        Object.entries(source.screenDetails).forEach(([screenName, srcDet]) => {
+            mergedDetails[screenName] = mergeScreenDetailsEntry(mergedDetails[screenName], srcDet);
+        });
+    }
+
+    const mergedNotes = [target.notes, source.notes]
+        .map(n => String(n ?? '').trim())
+        .filter((n, i, arr) => n && arr.indexOf(n) === i)
+        .join('\n\n');
+
+    const ops = reviewsToMove.map(r => (batch) =>
+        batch.update(doc(db, 'reviews', r.id), { cineplexId: targetId })
+    );
+    ops.push((batch) => batch.update(doc(db, 'cineplexes', targetId), {
+        theaters: mergedTheaters,
+        screenDetails: mergedDetails,
+        notes: mergedNotes
+    }));
+    ops.push((batch) => batch.delete(doc(db, 'cineplexes', sourceId)));
+
+    try {
+        await commitInBatches(ops);
+        if (document.getElementById('browse-cineplex').value === sourceId) {
+            document.getElementById('browse-cineplex').value = targetId;
+        }
+        if (document.getElementById('screens-cineplex').value === sourceId) {
+            document.getElementById('screens-cineplex').value = targetId;
+            state.lastScreensCineplex = targetId;
+            state.lastScreensTheater = 'all';
+        }
+        if (state.lastRateCineplex === sourceId) {
+            state.pendingSelectCineplexId = targetId;
+        }
+        syncAllCineplexPickers();
+        closeModal('merge-cineplex-modal');
+        showNotification(`Merged ${reviewsToMove.length} review${reviewsToMove.length !== 1 ? 's' : ''} into "${target.name}"`, 'success');
+    } catch (error) {
+        console.error("Error merging cineplex:", error);
+        showNotification('Failed to merge cineplex', 'error');
+    }
+}
+
+export function openRenameTheaterModal(cineplexId, oldTheater, mode = 'rename') {
     const cineplex = data.cineplexes.find(c => c.id === cineplexId);
     const count = data.reviews.filter(r => r.cineplexId === cineplexId && r.theaterNumber === oldTheater).length;
     const others = getTheatersForCineplex(cineplexId).filter(t => t !== oldTheater);
 
     document.getElementById('rename-cineplex-id').value = cineplexId;
     document.getElementById('rename-old-theater').value = oldTheater;
-    document.getElementById('rename-new-theater').value = oldTheater;
-    document.getElementById('rename-theater-desc').textContent =
-        `Renaming "${formatTheaterLabel(oldTheater)}" at ${cineplex?.name || 'this cineplex'} (${count} review${count !== 1 ? 's' : ''} will be updated).`;
+    document.getElementById('rename-new-theater').value = mode === 'merge' ? '' : oldTheater;
+    document.getElementById('rename-theater-title').textContent = mode === 'merge' ? 'Merge Theater / Screen' : 'Rename Theater / Screen';
+    document.getElementById('rename-theater-desc').textContent = mode === 'merge'
+        ? `Merge "${formatTheaterLabel(oldTheater)}" at ${cineplex?.name || 'this cineplex'} (${count} review${count !== 1 ? 's' : ''}) into another screen.`
+        : `Renaming "${formatTheaterLabel(oldTheater)}" at ${cineplex?.name || 'this cineplex'} (${count} review${count !== 1 ? 's' : ''} will be updated).`;
 
     const mergeWrap = document.getElementById('merge-existing-wrap');
     const mergeSelect = document.getElementById('merge-existing-select');
-    if (others.length > 0) {
-        let html = '<option value="">— Or type a new name below —</option>';
-        others.forEach(t => {
-            html += `<option value="${escapeHtml(t)}">${escapeHtml(formatTheaterLabel(t))}</option>`;
-        });
-        mergeSelect.innerHTML = html;
-        mergeSelect.value = '';
+    const newNameWrap = document.getElementById('rename-new-theater-wrap');
+    const hint = document.getElementById('rename-theater-hint');
+
+    if (others.length > 0 && mode === 'merge') {
+        mergeSelect.innerHTML = '<option value="" disabled selected>Select target screen...</option>' +
+            others.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(formatTheaterLabel(t))}</option>`).join('');
         mergeWrap.classList.remove('hidden');
+        newNameWrap.classList.add('hidden');
+        document.getElementById('rename-new-theater').required = false;
+    } else if (mode === 'merge') {
+        showNotification('No other screens in this cineplex to merge into.', 'error');
+        return;
     } else {
         mergeWrap.classList.add('hidden');
+        newNameWrap.classList.remove('hidden');
+        document.getElementById('rename-new-theater').required = true;
+        if (hint) hint.textContent = 'To combine two existing screens, use Merge Screen (password required).';
     }
 
+    state.renameModalMode = mode;
     openModal('rename-theater-modal');
 }
 
@@ -433,7 +556,10 @@ export async function submitRenameTheater(e) {
     e.preventDefault();
     const cineplexId = document.getElementById('rename-cineplex-id').value;
     const oldName = document.getElementById('rename-old-theater').value;
-    const newName = document.getElementById('rename-new-theater').value.trim();
+    const mode = state.renameModalMode || 'rename';
+    const newName = mode === 'merge'
+        ? document.getElementById('merge-existing-select').value.trim()
+        : document.getElementById('rename-new-theater').value.trim();
 
     if (!cineplexId || !newName) return;
     if (newName === oldName) {
@@ -441,6 +567,18 @@ export async function submitRenameTheater(e) {
         return;
     }
 
+    // If user typed an already-existing screen name in Rename mode, treat it as a merge and require password
+    const others = getTheatersForCineplex(cineplexId).filter(t => t !== oldName);
+    if (mode !== 'merge' && others.some(t => normalizeKey(t) === normalizeKey(newName))) {
+        closeModal('rename-theater-modal');
+        requestProtectedAction('merge', 'theater-commit', cineplexId, oldName, newName);
+        return;
+    }
+
+    await performTheaterRenameOrMerge(cineplexId, oldName, newName);
+}
+
+async function performTheaterRenameOrMerge(cineplexId, oldName, newName) {
     const reviewsToUpdate = data.reviews.filter(
         r => r.cineplexId === cineplexId && r.theaterNumber === oldName
     );
@@ -454,22 +592,7 @@ export async function submitRenameTheater(e) {
     const patch = { theaters: updatedTheaters };
     if (cineplex?.screenDetails && typeof cineplex.screenDetails === 'object' && Object.prototype.hasOwnProperty.call(cineplex.screenDetails, oldName)) {
         const nextDetails = { ...cineplex.screenDetails };
-        const oldDet = nextDetails[oldName];
-        const existingNewDet = nextDetails[newName];
-        if (existingNewDet) {
-            const featureMap = new Map();
-            [...(existingNewDet.features || []), ...(oldDet.features || [])].forEach(f => {
-                const trimmed = String(f).trim();
-                if (trimmed && !featureMap.has(normalizeKey(trimmed))) featureMap.set(normalizeKey(trimmed), trimmed);
-            });
-            const mergedNotes = [existingNewDet.notes, oldDet.notes]
-                .map(n => String(n ?? '').trim())
-                .filter((n, i, arr) => n && arr.indexOf(n) === i)
-                .join(' | ');
-            nextDetails[newName] = { features: [...featureMap.values()], notes: mergedNotes };
-        } else {
-            nextDetails[newName] = oldDet;
-        }
+        nextDetails[newName] = mergeScreenDetailsEntry(nextDetails[newName], nextDetails[oldName]);
         delete nextDetails[oldName];
         patch.screenDetails = nextDetails;
     }

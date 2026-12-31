@@ -1,3 +1,4 @@
+import { APP_CONFIG } from './constants.js';
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import {
     getFirestore,
@@ -27,7 +28,7 @@ export {
 };
 
 export async function commitInBatches(operations) {
-    const CHUNK_SIZE = 400;
+    const CHUNK_SIZE = APP_CONFIG.batchChunkSize;
     for (let i = 0; i < operations.length; i += CHUNK_SIZE) {
         const batch = writeBatch(db);
         const chunk = operations.slice(i, i + CHUNK_SIZE);

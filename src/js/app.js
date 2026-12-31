@@ -1,3 +1,4 @@
+import { STORAGE_KEYS } from './constants.js';
 import { collection, db, onSnapshot } from './db.js';
 import { data, state } from './state.js';
 import {
@@ -43,6 +44,7 @@ import {
     submitAuth,
     submitEdit,
     submitEditCineplex,
+    submitMergeCineplex,
     submitNewCineplex,
     submitNewTheater,
     submitRating,
@@ -56,6 +58,7 @@ import {
     renderAllStarSelectors,
     setEditRating,
     setRating,
+    toggleMenu,
     toggleTheme
 } from './ui.js';
 import { escapeHtml, formatCineplexOptionLabel, formatTheaterLabel, getTheatersForCineplex } from './utils.js';
@@ -109,7 +112,7 @@ function onRateCineplexChange() {
 
     const cineplexId = rateSelect.value;
     state.lastRateCineplex = cineplexId;
-    if (cineplexId) localStorage.setItem('theaterTrackerLastCineplex', cineplexId);
+    if (cineplexId) localStorage.setItem(STORAGE_KEYS.lastCineplex, cineplexId);
     const theaterSelect = document.getElementById('rate-theater');
 
     if (!cineplexId) {
@@ -168,8 +171,8 @@ function switchTab(tab, updateHash = true) {
     state.currentTab = tab;
     closeAllMenus();
     closeAllCineplexPickers();
-    const activeCls = 'px-3 py-2 rounded-md text-sm font-medium transition-colors bg-indigo-600 text-white shadow-inner';
-    const inactiveCls = 'px-3 py-2 rounded-md text-sm font-medium transition-colors text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white cursor-pointer';
+    const activeCls = 'px-3 py-2 rounded-md text-sm font-medium transition-colors bg-accent text-white shadow-inner';
+    const inactiveCls = 'px-3 py-2 rounded-md text-sm font-medium transition-colors text-ink-body hover:bg-surface-alt hover:text-ink cursor-pointer';
 
     document.getElementById('nav-rate').className = tab === 'rate' ? activeCls : inactiveCls;
     document.getElementById('nav-browse').className = tab === 'browse' ? activeCls : inactiveCls;
@@ -178,11 +181,80 @@ function switchTab(tab, updateHash = true) {
     document.getElementById('view-rate').classList.toggle('hidden', tab !== 'rate');
     document.getElementById('view-browse').classList.toggle('hidden', tab !== 'browse');
     document.getElementById('view-screens').classList.toggle('hidden', tab !== 'screens');
+    document.getElementById('view-about').classList.toggle('hidden', tab !== 'about');
+
+    // Flag before rendering so Browse/Screen Details pushes one clean history entry
+    if (updateHash) state.pendingHashPush = true;
 
     if (tab === 'rate') onRateCineplexChange();
     else if (tab === 'browse') onBrowseCineplexChange();
     else if (tab === 'screens') renderScreensView();
-    if (updateHash) syncUrlHash();
+
+    if (updateHash && (tab === 'rate' || tab === 'about')) syncUrlHash({ push: true });
+}
+
+function handlePopState() {
+    const hashState = readUrlHash();
+    const tab = (hashState?.view && ['rate', 'browse', 'screens', 'about'].includes(hashState.view))
+        ? hashState.view
+        : 'rate';
+
+    closeAllMenus();
+    closeAllCineplexPickers();
+
+    if (tab === 'browse') {
+        // Reset first so going Back clears deeper screen/row/advanced filters
+        document.getElementById('browse-cineplex').value = 'all';
+        document.getElementById('browse-theater').value = 'all';
+        document.getElementById('browse-row').value = 'all';
+        document.getElementById('browse-author').value = 'all';
+        document.getElementById('browse-feature').value = 'all';
+        document.getElementById('browse-date').value = 'all';
+        document.getElementById('browse-date-from').value = '';
+        document.getElementById('browse-date-to').value = '';
+        state.theaterSort = 'default';
+        state.pendingBrowseTheater = null;
+        state.pendingBrowseRow = null;
+
+        if (hashState) {
+            state.urlFilterState = { ...hashState };
+            if (hashState.author || hashState.feature || hashState.date) {
+                state.advancedBrowse = true;
+                document.getElementById('browse-advanced-toggle').checked = true;
+            }
+            if (hashState.sort && ['default', 'overall', 'reviews', 'screen', 'sound'].includes(hashState.sort)) {
+                state.theaterSort = hashState.sort;
+            }
+            applyAdvancedBrowseUI();
+            applyUrlFilterState();
+        } else {
+            onBrowseDateChange(false);
+        }
+        syncAllCineplexPickers();
+    } else if (tab === 'screens') {
+        if (hashState?.cineplex) {
+            state.urlFilterState = { ...hashState };
+            state.lastScreensTheater = hashState.screen || 'all';
+            applyUrlFilterState();
+        } else {
+            document.getElementById('screens-cineplex').value = '';
+            state.lastScreensCineplex = '';
+            state.lastScreensTheater = 'all';
+            syncAllCineplexPickers();
+        }
+    }
+
+    state.pendingHashPush = false;
+    switchTab(tab, false);
+}
+
+function openScreenDetailsFor(cineplexId, theater = 'all') {
+    if (!cineplexId) return;
+    document.getElementById('screens-cineplex').value = cineplexId;
+    state.lastScreensCineplex = cineplexId;
+    state.lastScreensTheater = theater || 'all';
+    syncAllCineplexPickers();
+    switchTab('screens');
 }
 
 function startListeners() {
@@ -212,7 +284,8 @@ function startListeners() {
 function init() {
     registerModalHooks({ populateCineplexDropdowns, onRateCineplexChange, onRateTheaterChange });
 
-    if (localStorage.theme === 'light' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: light)').matches)) {
+    const savedTheme = localStorage.getItem(STORAGE_KEYS.theme);
+    if (savedTheme === 'light' || (!savedTheme && window.matchMedia('(prefers-color-scheme: light)').matches)) {
         document.documentElement.classList.remove('dark');
         state.isDark = false;
     }
@@ -223,10 +296,10 @@ function init() {
     initCineplexPicker('screens-cineplex', { placeholder: 'Select a Cineplex...', includeAddNew: true });
     initCineplexPicker('edit-cineplex', { placeholder: 'Select a Cineplex...' });
 
-    const lastAuthor = localStorage.getItem('theaterTrackerAuthor');
+    const lastAuthor = localStorage.getItem(STORAGE_KEYS.lastAuthor);
     if (lastAuthor) document.getElementById('author-name').value = lastAuthor;
 
-    const lastCineplex = localStorage.getItem('theaterTrackerLastCineplex');
+    const lastCineplex = localStorage.getItem(STORAGE_KEYS.lastCineplex);
     if (lastCineplex) state.pendingSelectCineplexId = lastCineplex;
 
     const hashState = readUrlHash();
@@ -240,14 +313,14 @@ function init() {
         if (hashState.sort && ['default', 'overall', 'reviews', 'screen', 'sound'].includes(hashState.sort)) {
             state.theaterSort = hashState.sort;
         }
-    } else if (localStorage.getItem('theaterTrackerAdvancedBrowse') === 'true') {
+    } else if (localStorage.getItem(STORAGE_KEYS.advancedBrowse) === 'true') {
         state.advancedBrowse = true;
         document.getElementById('browse-advanced-toggle').checked = true;
         applyAdvancedBrowseUI();
     }
 
     renderAllStarSelectors();
-    const initialTab = (hashState?.view && ['rate', 'browse', 'screens'].includes(hashState.view))
+    const initialTab = (hashState?.view && ['rate', 'browse', 'screens', 'about'].includes(hashState.view))
         ? hashState.view
         : 'rate';
     switchTab(initialTab, false);
@@ -275,14 +348,18 @@ function init() {
         const { action, target, id1, id2, value } = btn.dataset;
         closeAllMenus();
         if (action === 'filter-theater') {
+            state.pendingHashPush = true;
             document.getElementById('browse-theater').value = value;
             onBrowseTheaterChange(false);
         } else if (action === 'filter-row') {
+            state.pendingHashPush = true;
             document.getElementById('browse-row').value = value;
             renderBrowseList();
         } else if (action === 'sort-theaters') {
             state.theaterSort = value;
             renderBrowseList();
+        } else if (action === 'open-screen-details') {
+            openScreenDetailsFor(id1, id2);
         } else {
             requestProtectedAction(action, target, id1, id2);
         }
@@ -290,9 +367,16 @@ function init() {
 
     // Delegated click listener for Screens tab actions
     document.getElementById('screens-content').addEventListener('click', (e) => {
+        const menuToggle = e.target.closest('[data-toggle-menu]');
+        if (menuToggle) {
+            e.stopPropagation();
+            toggleMenu(menuToggle.dataset.toggleMenu);
+            return;
+        }
         const btn = e.target.closest('[data-action]');
         if (!btn) return;
         const { action, target, id1, id2 } = btn.dataset;
+        closeAllMenus();
         requestProtectedAction(action, target, id1, id2);
     });
 
@@ -314,6 +398,7 @@ function init() {
             'auth-modal',
             'screen-details-modal',
             'edit-modal',
+            'merge-cineplex-modal',
             'rename-theater-modal',
             'edit-cineplex-modal',
             'add-modal'
@@ -328,12 +413,15 @@ function init() {
         }
     });
 
+    window.addEventListener('popstate', handlePopState);
     startListeners();
 }
 
 window.app = {
     switchTab,
     toggleTheme,
+    toggleMenu,
+    closeAllMenus,
     openModal,
     closeModal,
     setRating,
@@ -364,6 +452,7 @@ window.app = {
     cancelConfirm,
     executeConfirmedDelete,
     submitEditCineplex,
+    submitMergeCineplex,
     onMergeSelectChange,
     submitRenameTheater,
     onEditCineplexChange,
